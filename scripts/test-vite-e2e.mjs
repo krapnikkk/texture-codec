@@ -1,5 +1,7 @@
 import { execFileSync, spawn } from 'node:child_process';
+import crypto from 'node:crypto';
 import fs from 'node:fs/promises';
+import http from 'node:http';
 import net from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
@@ -67,13 +69,145 @@ async function waitForHttpReady(url, timeoutMs = 30_000) {
   throw new Error(`Timed out waiting for Vite server at ${url}`);
 }
 
-async function connectWebSocket(url) {
-  const socket = new WebSocket(url);
-  await new Promise((resolve, reject) => {
-    socket.addEventListener('open', resolve, { once: true });
-    socket.addEventListener('error', () => reject(new Error(`CDP WebSocket failed: ${url}`)), { once: true });
+async function connectRfc6455WebSocket(url) {
+  const parsed = new URL(url);
+  const key = crypto.randomBytes(16).toString('base64');
+  const listeners = new Map([['message', new Set()], ['error', new Set()], ['close', new Set()]]);
+
+  const socket = await new Promise((resolve, reject) => {
+    const req = http.request({
+      host: parsed.hostname,
+      port: Number(parsed.port || 80),
+      path: `${parsed.pathname}${parsed.search}`,
+      headers: {
+        Connection: 'Upgrade',
+        Upgrade: 'websocket',
+        'Sec-WebSocket-Version': '13',
+        'Sec-WebSocket-Key': key,
+      },
+    });
+    req.once('upgrade', (_res, netSocket, head) => {
+      if (head.length > 0) netSocket.unshift(head);
+      resolve(netSocket);
+    });
+    req.once('error', (err) => reject(err));
+    req.end();
   });
-  return socket;
+
+  let buffer = Buffer.alloc(0);
+  let fragments = [];
+  socket.on('data', (chunk) => {
+    buffer = Buffer.concat([buffer, chunk]);
+    while (buffer.length >= 2) {
+      const byte0 = buffer[0];
+      const byte1 = buffer[1];
+      const fin = (byte0 & 0x80) !== 0;
+      const opcode = byte0 & 0x0f;
+      const masked = (byte1 & 0x80) !== 0;
+      let length = byte1 & 0x7f;
+      let offset = 2;
+
+      if (length === 126) {
+        if (buffer.length < offset + 2) return;
+        length = buffer.readUInt16BE(offset);
+        offset += 2;
+      } else if (length === 127) {
+        if (buffer.length < offset + 8) return;
+        length = Number(buffer.readBigUInt64BE(offset));
+        offset += 8;
+      }
+
+      const maskLen = masked ? 4 : 0;
+      if (buffer.length < offset + maskLen + length) return;
+
+      const mask = masked ? buffer.subarray(offset, offset + 4) : null;
+      offset += maskLen;
+      const payload = Buffer.from(buffer.subarray(offset, offset + length));
+      buffer = buffer.subarray(offset + length);
+      if (mask) {
+        for (let i = 0; i < payload.length; i += 1) {
+          payload[i] ^= mask[i & 3];
+        }
+      }
+
+      if (opcode === 0x8) {
+        socket.end();
+        return;
+      }
+      if (opcode === 0x9) {
+        // Respond to ping with masked pong
+        const pongHeader = Buffer.alloc(6);
+        pongHeader[0] = 0x8a;
+        pongHeader[1] = 0x80 | (payload.length & 0x7f);
+        const m = crypto.randomBytes(4);
+        m.copy(pongHeader, 2);
+        const maskedPong = Buffer.from(payload);
+        for (let i = 0; i < maskedPong.length; i += 1) maskedPong[i] ^= m[i & 3];
+        if (payload.length <= 125) socket.write(Buffer.concat([pongHeader, maskedPong]));
+        continue;
+      }
+      if (opcode === 0x1 || opcode === 0x0) {
+        fragments.push(payload);
+        if (fin) {
+          const text = Buffer.concat(fragments).toString('utf8');
+          fragments = [];
+          for (const fn of listeners.get('message')) fn({ data: text });
+        }
+      }
+    }
+  });
+  socket.on('error', (err) => {
+    for (const fn of listeners.get('error')) fn(err);
+  });
+
+  return {
+    addEventListener(type, fn) {
+      listeners.get(type)?.add(fn);
+    },
+    send(text) {
+      const payload = Buffer.from(String(text), 'utf8');
+      const mask = crypto.randomBytes(4);
+      let header;
+      if (payload.length < 126) {
+        header = Buffer.alloc(6);
+        header[0] = 0x81;
+        header[1] = 0x80 | payload.length;
+        mask.copy(header, 2);
+      } else if (payload.length < 65536) {
+        header = Buffer.alloc(8);
+        header[0] = 0x81;
+        header[1] = 0x80 | 126;
+        header.writeUInt16BE(payload.length, 2);
+        mask.copy(header, 4);
+      } else {
+        header = Buffer.alloc(14);
+        header[0] = 0x81;
+        header[1] = 0x80 | 127;
+        header.writeBigUInt64BE(BigInt(payload.length), 2);
+        mask.copy(header, 10);
+      }
+      for (let i = 0; i < payload.length; i += 1) {
+        payload[i] ^= mask[i & 3];
+      }
+      socket.write(Buffer.concat([header, payload]));
+    },
+    close() {
+      socket.end();
+    },
+  };
+}
+
+async function connectWebSocket(url) {
+  const forceFallback = process.argv.includes('--force-rfc6455');
+  if (!forceFallback && typeof globalThis.WebSocket === 'function') {
+    const socket = new globalThis.WebSocket(url);
+    await new Promise((resolve, reject) => {
+      socket.addEventListener('open', resolve, { once: true });
+      socket.addEventListener('error', () => reject(new Error(`CDP WebSocket failed: ${url}`)), { once: true });
+    });
+    return socket;
+  }
+  return connectRfc6455WebSocket(url);
 }
 
 function createCdpClient(socket) {
