@@ -1,0 +1,248 @@
+{
+  "name": "texture-codec",
+  "version": "0.1.0",
+  "description": "100% OSI-licensed pure-ESM GPU texture codec, container protocol parser, Texture Doctor, and cancelable Module Worker SDK (ASTC, Basis, CRN, DDS, KTX, KTX2, PKM, PVR) for Node >= 20, Vite, and Browsers",
+  "keywords": [
+    "texture",
+    "texture-compression",
+    "gpu",
+    "ktx2",
+    "ktx",
+    "dds",
+    "astc",
+    "basis",
+    "bc7",
+    "bc6h",
+    "etc2",
+    "pvr",
+    "pvrtc",
+    "pkm",
+    "crn",
+    "wasm",
+    "webassembly",
+    "webgl",
+    "webgpu"
+  ],
+  "license": "MIT",
+  "author": "krapnikkk",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/krapnikkk/texture-codec.git"
+  },
+  "homepage": "https://github.com/krapnikkk/texture-codec#readme",
+  "bugs": {
+    "url": "https://github.com/krapnikkk/texture-codec/issues"
+  },
+  "type": "module",
+  "sideEffects": [
+    "./dist/index.node.js",
+    "./dist/index.browser.js",
+    "./dist/codecs.node.js",
+    "./dist/codecs.browser.js",
+    "./dist/worker.js",
+    "./dist/worker-cdn.js"
+  ],
+  "packageManager": "pnpm@10.24.0",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "files": [
+    "dist",
+    "wasm",
+    "docs/wasm-provenance.json",
+    "docs/wasm-sbom.cdx.json",
+    "THIRD_PARTY_NOTICES.md",
+    "LICENSE",
+    "README.md"
+  ],
+  "exports": {
+    ".": {
+      "node": {
+        "types": "./dist/index.node.d.ts",
+        "import": "./dist/index.node.js"
+      },
+      "default": {
+        "types": "./dist/index.browser.d.ts",
+        "import": "./dist/index.browser.js"
+      }
+    },
+    "./core": {
+      "types": "./dist/core.d.ts",
+      "import": "./dist/core.js"
+    },
+    "./protocols": {
+      "types": "./dist/protocols.d.ts",
+      "import": "./dist/protocols.js"
+    },
+    "./capabilities": {
+      "types": "./dist/capabilities.d.ts",
+      "import": "./dist/capabilities.js"
+    },
+    "./doctor": {
+      "types": "./dist/doctor.d.ts",
+      "import": "./dist/doctor.js"
+    },
+    "./archive": {
+      "types": "./dist/archive.d.ts",
+      "import": "./dist/archive.js"
+    },
+    "./errors": {
+      "types": "./dist/errors.d.ts",
+      "import": "./dist/errors.js"
+    },
+    "./codecs": {
+      "node": {
+        "types": "./dist/codecs.node.d.ts",
+        "import": "./dist/codecs.node.js"
+      },
+      "default": {
+        "types": "./dist/codecs.browser.d.ts",
+        "import": "./dist/codecs.browser.js"
+      }
+    },
+    "./codecs/node": {
+      "types": "./dist/codecs.node.d.ts",
+      "import": "./dist/codecs.node.js"
+    },
+    "./codecs/browser": {
+      "types": "./dist/codecs.browser.d.ts",
+      "import": "./dist/codecs.browser.js"
+    },
+    "./codecs/cdn": {
+      "types": "./dist/codecs.cdn.d.ts",
+      "import": "./dist/codecs.cdn.js"
+    },
+    "./codecs/runtime": {
+      "types": "./dist/codecs.runtime.d.ts",
+      "import": "./dist/codecs.runtime.js"
+    },
+    "./codecs/astc": {
+      "types": "./dist/containers/astc.d.ts",
+      "import": "./dist/containers/astc.js"
+    },
+    "./codecs/basis": {
+      "types": "./dist/containers/basis.d.ts",
+      "import": "./dist/containers/basis.js"
+    },
+    "./codecs/crn": {
+      "types": "./dist/containers/crn.d.ts",
+      "import": "./dist/containers/crn.js"
+    },
+    "./codecs/dds": {
+      "types": "./dist/containers/dds.d.ts",
+      "import": "./dist/containers/dds.js"
+    },
+    "./codecs/ktx": {
+      "types": "./dist/containers/ktx.d.ts",
+      "import": "./dist/containers/ktx.js"
+    },
+    "./codecs/ktx2": {
+      "types": "./dist/containers/ktx2.d.ts",
+      "import": "./dist/containers/ktx2.js"
+    },
+    "./codecs/pkm": {
+      "types": "./dist/containers/pkm.d.ts",
+      "import": "./dist/containers/pkm.js"
+    },
+    "./codecs/pvr": {
+      "types": "./dist/containers/pvr.d.ts",
+      "import": "./dist/containers/pvr.js"
+    },
+    "./worker": {
+      "types": "./dist/worker-facade.d.ts",
+      "import": "./dist/worker-facade.js"
+    },
+    "./worker/pool": {
+      "types": "./dist/worker-pool.d.ts",
+      "import": "./dist/worker-pool.js"
+    },
+    "./worker/worker": {
+      "types": "./dist/worker.d.ts",
+      "import": "./dist/worker.js"
+    },
+    "./worker/worker-cdn": {
+      "types": "./dist/worker-cdn.d.ts",
+      "import": "./dist/worker-cdn.js"
+    },
+    "./wasm": {
+      "types": "./dist/wasm/index.d.ts",
+      "import": "./dist/wasm/index.js"
+    },
+    "./wasm/astc": {
+      "types": "./dist/wasm/astc.d.ts",
+      "import": "./dist/wasm/astc.js"
+    },
+    "./wasm/basis-encoder": {
+      "types": "./dist/wasm/basis-encoder.d.ts",
+      "import": "./dist/wasm/basis-encoder.js"
+    },
+    "./wasm/basis-transcoder": {
+      "types": "./dist/wasm/basis-transcoder.d.ts",
+      "import": "./dist/wasm/basis-transcoder.js"
+    },
+    "./wasm/bcdec": {
+      "types": "./dist/wasm/bcdec.d.ts",
+      "import": "./dist/wasm/bcdec.js"
+    },
+    "./wasm/bcn": {
+      "types": "./dist/wasm/bcn.d.ts",
+      "import": "./dist/wasm/bcn.js"
+    },
+    "./wasm/crunch": {
+      "types": "./dist/wasm/crunch.d.ts",
+      "import": "./dist/wasm/crunch.js"
+    },
+    "./wasm/etc": {
+      "types": "./dist/wasm/etc.d.ts",
+      "import": "./dist/wasm/etc.js"
+    },
+    "./wasm/ktx2": {
+      "types": "./dist/wasm/ktx2.d.ts",
+      "import": "./dist/wasm/ktx2.js"
+    },
+    "./wasm/pvr-core": {
+      "types": "./dist/wasm/pvr-core.d.ts",
+      "import": "./dist/wasm/pvr-core.js"
+    },
+    "./wasm/pvrtc": {
+      "types": "./dist/wasm/pvrtc.d.ts",
+      "import": "./dist/wasm/pvrtc.js"
+    },
+    "./wasm/pvrtc1-2bpp": {
+      "types": "./dist/wasm/pvrtc1-2bpp.d.ts",
+      "import": "./dist/wasm/pvrtc1-2bpp.js"
+    },
+    "./wasm/provenance.json": "./docs/wasm-provenance.json",
+    "./wasm/sbom.cdx.json": "./docs/wasm-sbom.cdx.json"
+  },
+  "scripts": {
+    "build": "tsup && tsc -p tsconfig.wasm.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.wasm.json --noEmit",
+    "lint:pkg": "node scripts/check-packages.mjs",
+    "test:node": "node examples/node-esm/verify.mjs",
+    "test:vite": "node scripts/test-vite-e2e.mjs",
+    "test:pack": "node scripts/test-pack-consumer.mjs",
+    "wasm:build": "node scripts/wasm/build-all.mjs",
+    "wasm:build:plan": "node scripts/wasm/build-all.mjs --dry-run",
+    "wasm:provenance": "node scripts/wasm/verify-provenance.mjs",
+    "wasm:dependencies": "node scripts/wasm/verify-dependency-policy.mjs",
+    "verify:wasm-source": "pnpm run wasm:build:plan && pnpm run wasm:dependencies && node scripts/wasm/verify-source-contracts.mjs",
+    "changeset": "changeset",
+    "version-packages": "changeset version",
+    "release": "pnpm run build && changeset publish"
+  },
+  "devDependencies": {
+    "@arethetypeswrong/cli": "^0.18.5",
+    "@changesets/cli": "^2.29.4",
+    "@types/node": "^22.15.0",
+    "publint": "^0.3.12",
+    "tsup": "^8.5.0",
+    "typescript": "^5.9.3",
+    "vite": "^6.3.5"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild"
+    ]
+  }
+}

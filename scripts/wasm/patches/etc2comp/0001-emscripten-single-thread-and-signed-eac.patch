@@ -1,0 +1,285 @@
+diff --git a/EtcLib/Etc/EtcConfig.h b/EtcLib/Etc/EtcConfig.h
+--- a/EtcLib/Etc/EtcConfig.h
++++ b/EtcLib/Etc/EtcConfig.h
+@@ -51,7 +51,9 @@ typedef float	f32;
+ typedef double	f64;
+ 
+ // Keep asserts enabled in release builds during development
++#ifndef __EMSCRIPTEN__
+ #undef NDEBUG
++#endif
+ 
+ // 0=disable. stb_image can be used if you need to compress 
+ //other image formats like jpg
+diff --git a/EtcLib/Etc/EtcImage.cpp b/EtcLib/Etc/EtcImage.cpp
+--- a/EtcLib/Etc/EtcImage.cpp
++++ b/EtcLib/Etc/EtcImage.cpp
+@@ -37,7 +37,9 @@
+ #endif
+ #include <ctime>
+ #include <chrono>
++#ifndef __EMSCRIPTEN__
+ #include <future>
++#endif
+ #include <stdio.h>
+ #include <string.h>
+ #include <assert.h>
+@@ -256,11 +258,14 @@ namespace Etc
+ 		InitBlocksAndBlockSorter();
+ 
+ 
++		unsigned int uiUnfinishedBlocks = GetNumberOfBlocks();
++#ifdef __EMSCRIPTEN__
++		RunFirstPass(0, 1);
++#else
+ 		std::future<void> *handle = new std::future<void>[a_uiMaxJobs];
+ 
+ 		unsigned int uiNumThreadsNeeded = 0;
+-		unsigned int uiUnfinishedBlocks = GetNumberOfBlocks();
+ 
+ 		uiNumThreadsNeeded = (uiUnfinishedBlocks < a_uiJobs) ? uiUnfinishedBlocks : a_uiJobs;
+ 			
+@@ -274,6 +279,7 @@ namespace Etc
+ 		{
+ 			handle[i].get();
+ 		}
++#endif
+ 
+ 		// perform effort-based encoding
+ 		if (m_fEffort > ETCCOMP_MIN_EFFORT_LEVEL)
+@@ -295,6 +301,9 @@ namespace Etc
+ 				}
+ 				m_psortedblocklist->Sort();
+ 				uiUnfinishedBlocks = m_psortedblocklist->GetNumberOfSortedBlocks();
++#ifdef __EMSCRIPTEN__
++				(void)uiUnfinishedBlocks;
++#endif
+ 				uiFinishedBlocks = GetNumberOfBlocks() - uiUnfinishedBlocks;
+ 				if (m_bVerboseOutput)
+ 				{
+@@ -316,6 +325,9 @@ namespace Etc
+ 
+ 				unsigned int uiIteratedBlocks = 0;
+ 				unsigned int blocksToIterateThisPass = (uiTotalEffortBlocks - uiFinishedBlocks);
++#ifdef __EMSCRIPTEN__
++				uiIteratedBlocks = IterateThroughWorstBlocks(blocksToIterateThisPass, 0, 1);
++#else
+ 				uiNumThreadsNeeded = (uiUnfinishedBlocks < a_uiJobs) ? uiUnfinishedBlocks : a_uiJobs;
+ 
+ 				if (uiNumThreadsNeeded <= 1)
+@@ -342,6 +354,7 @@ namespace Etc
+ 
+ 					delete[] handleToBlockEncoders;
+ 				}
++#endif
+ 
+ 				if (m_bVerboseOutput)
+ 				{
+@@ -351,6 +364,9 @@ namespace Etc
+ 		}
+ 
+ 		// generate Etc2-compatible bit-format 4x4 blocks
++#ifdef __EMSCRIPTEN__
++		SetEncodingBits(0, 1);
++#else
+ 		for (int i = 0; i < (int)a_uiJobs - 1; i++)
+ 		{
+ 			handle[i] = async(std::launch::async, &Image::SetEncodingBits, this, i, a_uiJobs);
+@@ -361,12 +377,15 @@ namespace Etc
+ 		{
+ 			handle[i].get();
+ 		}
++#endif
+ 
+ 		auto end = std::chrono::steady_clock::now();
+ 		std::chrono::milliseconds elapsed = std::chrono::duration_cast<std::chrono::milliseconds>(end - start);
+ 		m_iEncodeTime_ms = (int)elapsed.count();
+ 
++#ifndef __EMSCRIPTEN__
+ 		delete[] handle;
++#endif
+ 		delete m_psortedblocklist;
+ 		return m_encodingStatus;
+ 	}
+diff --git a/EtcLib/EtcCodec/EtcBlock4x4Encoding_R11.h b/EtcLib/EtcCodec/EtcBlock4x4Encoding_R11.h
+--- a/EtcLib/EtcCodec/EtcBlock4x4Encoding_R11.h
++++ b/EtcLib/EtcCodec/EtcBlock4x4Encoding_R11.h
+@@ -104,6 +104,35 @@ namespace Etc
+ 
+ 			return fPixelRed;
+ 		}
++
++		inline float DecodePixelRedSigned(float a_fBaseSigned, float a_fMultiplier,
++			unsigned int a_uiTableIndex, unsigned int a_uiSelector)
++		{
++			float fMultiplier = a_fMultiplier;
++			if (fMultiplier <= 0.0f)
++			{
++				fMultiplier = 1.0f / 8.0f;
++			}
++
++			float fBase = roundf(a_fBaseSigned);
++			if (fBase < -127.0f)
++			{
++				fBase = -127.0f;
++			}
++			else if (fBase > 127.0f)
++			{
++				fBase = 127.0f;
++			}
++
++			float fPixelRed = fBase * 8.0f +
++				8.0f * fMultiplier * s_aafModifierTable[a_uiTableIndex][a_uiSelector] * 255.0f;
++			if (fPixelRed < -1023.0f)
++			{
++				fPixelRed = -1023.0f;
++			}
++			else if (fPixelRed > 1023.0f)
++			{
++				fPixelRed = 1023.0f;
++			}
++
++			return (fPixelRed + 1023.0f) / 2046.0f;
++		}
+ 
+ 		Block4x4EncodingBits_R11 *m_pencodingbitsR11;
+ 
+diff --git a/EtcLib/EtcCodec/EtcBlock4x4Encoding_R11.cpp b/EtcLib/EtcCodec/EtcBlock4x4Encoding_R11.cpp
+--- a/EtcLib/EtcCodec/EtcBlock4x4Encoding_R11.cpp
++++ b/EtcLib/EtcCodec/EtcBlock4x4Encoding_R11.cpp
+@@ -146,7 +146,7 @@ namespace Etc
+ 				}
+ 				else if (a_pblockParent->GetImageSource()->GetFormat() == Image::Format::SIGNED_R11 || a_pblockParent->GetImageSource()->GetFormat() == Image::Format::SIGNED_RG11)
+ 				{
+-					fDecodedPixelData = DecodePixelRed(m_fRedBase + 128, m_fRedMultiplier,
++					fDecodedPixelData = DecodePixelRedSigned(m_fRedBase, m_fRedMultiplier,
+ 						m_uiRedModifierTableIndex,
+ 						m_auiRedSelectors[uiPixel]);
+ 				}
+@@ -286,16 +286,25 @@ namespace Etc
+ 				float fCenter = fMinRed + fCenterRatio*fRedRange;
+ 				fCenter = roundf(255.0f * fCenter) / 255.0f;
+ 
++				const bool bSigned =
++					m_pblockParent->GetImageSource()->GetFormat() == Image::Format::SIGNED_R11 ||
++					m_pblockParent->GetImageSource()->GetFormat() == Image::Format::SIGNED_RG11;
++				const float fMinAllowedBase = bSigned ? (1.0f / 255.0f) : 0.0f;
++
+ 				float fMinBase = fCenter - (a_fBaseRadius / 255.0f);
+-				if (fMinBase < 0.0f)
++				if (fMinBase < fMinAllowedBase)
+ 				{
+-					fMinBase = 0.0f;
++					fMinBase = fMinAllowedBase;
+ 				}
+ 
+ 				float fMaxBase = fCenter + (a_fBaseRadius / 255.0f);
+ 				if (fMaxBase > 1.0f)
+ 				{
+ 					fMaxBase = 1.0f;
++				}
++				if (fMaxBase < fMinBase)
++				{
++					fMaxBase = fMinBase;
+ 				}
+ 
+ 				for (float fBase = fMinBase; fBase <= fMaxBase; fBase += (0.999999f / 255.0f))
+@@ -335,7 +344,9 @@ namespace Etc
+ 
+ 							for (unsigned int uiSelector = 0; uiSelector < SELECTORS; uiSelector++)
+ 							{
+-								float fPixelRed = DecodePixelRed(fBase * 255.0f, fMultiplier, uiTableEntry, uiSelector);
++								float fPixelRed = bSigned
++									? DecodePixelRedSigned((fBase * 255.0f) - 128.0f, fMultiplier, uiTableEntry, uiSelector)
++									: DecodePixelRed(fBase * 255.0f, fMultiplier, uiTableEntry, uiSelector);
+ 
+ 								ColorFloatRGBA frgba(fPixelRed, m_pafrgbaSource[uiPixel].fG,0.0f,1.0f);
+ 
+@@ -400,7 +411,10 @@ namespace Etc
+ 		}
+ 		else if (m_pblockParent->GetImageSource()->GetFormat() == Image::Format::SIGNED_R11 || m_pblockParent->GetImageSource()->GetFormat() == Image::Format::SIGNED_RG11)
+ 		{
+-			m_pencodingbitsR11->data.base = (signed char)roundf(m_fRedBase);
++			int iBase = (int)roundf(m_fRedBase);
++			if (iBase < -127) iBase = -127;
++			else if (iBase > 127) iBase = 127;
++			m_pencodingbitsR11->data.base = (signed char)iBase;
+ 		}
+ 		else
+ 		{
+diff --git a/EtcLib/EtcCodec/EtcBlock4x4Encoding_RG11.cpp b/EtcLib/EtcCodec/EtcBlock4x4Encoding_RG11.cpp
+--- a/EtcLib/EtcCodec/EtcBlock4x4Encoding_RG11.cpp
++++ b/EtcLib/EtcCodec/EtcBlock4x4Encoding_RG11.cpp
+@@ -134,8 +134,8 @@ namespace Etc
+ 				}
+ 				else if (a_pblockParent->GetImageSource()->GetFormat() == Image::Format::SIGNED_RG11)
+ 				{
+-					fRedDecodedData = DecodePixelRed(m_fRedBase + 128, m_fRedMultiplier, m_uiRedModifierTableIndex, m_auiRedSelectors[uiPixel]);
+-					fGrnDecodedData = DecodePixelRed(m_fGrnBase + 128, m_fGrnMultiplier, m_uiGrnModifierTableIndex, m_auiGrnSelectors[uiPixel]);
++					fRedDecodedData = DecodePixelRedSigned(m_fRedBase, m_fRedMultiplier, m_uiRedModifierTableIndex, m_auiRedSelectors[uiPixel]);
++					fGrnDecodedData = DecodePixelRedSigned(m_fGrnBase, m_fGrnMultiplier, m_uiGrnModifierTableIndex, m_auiGrnSelectors[uiPixel]);
+ 				}
+ 				else
+ 				{
+@@ -280,16 +280,24 @@ namespace Etc
+ 				float fCenter = fMinGrn + fCenterRatio*fGrnRange;
+ 				fCenter = roundf(255.0f * fCenter) / 255.0f;
+ 
++				const bool bSigned =
++					m_pblockParent->GetImageSource()->GetFormat() == Image::Format::SIGNED_RG11;
++				const float fMinAllowedBase = bSigned ? (1.0f / 255.0f) : 0.0f;
++
+ 				float fMinBase = fCenter - (a_fBaseRadius / 255.0f);
+-				if (fMinBase < 0.0f)
++				if (fMinBase < fMinAllowedBase)
+ 				{
+-					fMinBase = 0.0f;
++					fMinBase = fMinAllowedBase;
+ 				}
+ 
+ 				float fMaxBase = fCenter + (a_fBaseRadius / 255.0f);
+ 				if (fMaxBase > 1.0f)
+ 				{
+ 					fMaxBase = 1.0f;
++				}
++				if (fMaxBase < fMinBase)
++				{
++					fMaxBase = fMinBase;
+ 				}
+ 
+ 				for (float fBase = fMinBase; fBase <= fMaxBase; fBase += (0.999999f / 255.0f))
+@@ -330,7 +338,9 @@ namespace Etc
+ 							for (unsigned int uiSelector = 0; uiSelector < SELECTORS; uiSelector++)
+ 							{
+ 								//DecodePixelRed is not red channel specific
+-								float fPixelGrn = DecodePixelRed(fBase * 255.0f, fMultiplier, uiTableEntry, uiSelector);
++								float fPixelGrn = bSigned
++									? DecodePixelRedSigned((fBase * 255.0f) - 128.0f, fMultiplier, uiTableEntry, uiSelector)
++									: DecodePixelRed(fBase * 255.0f, fMultiplier, uiTableEntry, uiSelector);
+ 								
+ 								ColorFloatRGBA frgba(m_pafrgbaSource[uiPixel].fR, fPixelGrn, 0.0f, 1.0f);
+ 									
+@@ -402,7 +412,10 @@ namespace Etc
+ 		}
+ 		else if (m_pblockParent->GetImageSource()->GetFormat() == Image::Format::SIGNED_RG11)
+ 		{
+-			m_pencodingbitsRG11->data.baseR = (signed char)roundf(m_fRedBase);
++			int iBaseR = (int)roundf(m_fRedBase);
++			if (iBaseR < -127) iBaseR = -127;
++			else if (iBaseR > 127) iBaseR = 127;
++			m_pencodingbitsRG11->data.baseR = (signed char)iBaseR;
+ 		}
+ 		else
+ 		{
+@@ -424,7 +437,10 @@ namespace Etc
+ 		}
+ 		else if (m_pblockParent->GetImageSource()->GetFormat() == Image::Format::SIGNED_RG11)
+ 		{
+-			m_pencodingbitsRG11->data.baseG = (signed char)roundf(m_fGrnBase);
++			int iBaseG = (int)roundf(m_fGrnBase);
++			if (iBaseG < -127) iBaseG = -127;
++			else if (iBaseG > 127) iBaseG = 127;
++			m_pencodingbitsRG11->data.baseG = (signed char)iBaseG;
+ 		}
+ 		else
+ 		{

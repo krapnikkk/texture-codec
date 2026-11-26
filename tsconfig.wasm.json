@@ -1,0 +1,15 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "declaration": true,
+    "declarationMap": false,
+    "sourceMap": false,
+    "emitDeclarationOnly": false,
+    "rootDir": "src/wasm-modules",
+    "outDir": "dist/wasm"
+  },
+  "include": ["src/wasm-modules/**/*.ts"]
+}

@@ -1,0 +1,8 @@
+node_modules/
+.tmp/
+dist/
+*.tgz
+.DS_Store
+Thumbs.db
+conformance/fixtures/
+examples/vite-app/dist/

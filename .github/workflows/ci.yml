@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: [20, 22]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build and typecheck packages
+        run: |
+          pnpm run build
+          pnpm run typecheck
+
+      - name: Verify WASM provenance and supply-chain policy
+        run: |
+          pnpm run wasm:provenance
+          pnpm run wasm:dependencies
+          pnpm run wasm:build:plan
+
+      - name: Lint package exports and types (publint + attw)
+        run: pnpm run lint:pkg
+
+      - name: Verify Node ESM runtime
+        run: pnpm run test:node
+
+      - name: Verify isolated tarball consumer
+        run: pnpm run test:pack
+
+      - name: Verify Vite build and Browser Module Worker E2E
+        run: pnpm run test:vite

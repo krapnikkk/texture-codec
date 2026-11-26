@@ -1,0 +1,32 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.5",
+  "serialNumber": "urn:uuid:2c13a144-804a-4c56-a7ca-c334f093ad69",
+  "version": 10,
+  "metadata": {
+    "component": {
+      "type": "application",
+      "bom-ref": "texture-compression-online",
+      "name": "texture-compression-online",
+      "version": "0.1.0"
+    }
+  },
+  "components": [
+    { "type": "framework", "bom-ref": "emsdk@e3a0604", "name": "emsdk", "version": "e3a0604c3d130d6ab2c40e14a1861accd939a255", "licenses": [{ "license": { "id": "MIT" } }], "properties": [{ "name": "emscripten.version", "value": "6.0.7" }, { "name": "emscripten.commit", "value": "4483d70a78098ed5d860dff2dc21f3025b2da2ee" }], "externalReferences": [{ "type": "vcs", "url": "https://github.com/emscripten-core/emsdk" }] },
+    { "type": "library", "bom-ref": "astc_encoder@baff485", "name": "astc_encoder", "version": "baff485b0ff36d2f95d28961605106502c653966", "licenses": [{ "license": { "id": "Apache-2.0" } }], "externalReferences": [{ "type": "vcs", "url": "https://github.com/ARM-software/astc-encoder" }] },
+    { "type": "library", "bom-ref": "basis_universal@9bebe16", "name": "basis_universal", "version": "9bebe16726b3a61c8c213eeee3b7cffb462ef34e", "licenses": [{ "license": { "id": "Apache-2.0" } }], "externalReferences": [{ "type": "vcs", "url": "https://github.com/BinomialLLC/basis_universal" }] },
+    { "type": "library", "bom-ref": "bcnenc@f66c2e4", "name": "bcnenc", "version": "f66c2e489b07138f2673a2fb3d27c1aa1d565c48", "licenses": [{ "license": { "id": "MIT" } }], "properties": [{ "name": "texture-compression-online.lifecycle", "value": "frozen" }, { "name": "texture-compression-online.upstream-base", "value": "f66c2e489b07138f2673a2fb3d27c1aa1d565c48" }], "externalReferences": [{ "type": "vcs", "url": "https://github.com/richgel999/bc7enc" }] },
+    { "type": "library", "bom-ref": "bc6h_enc@5994703", "name": "bc6h_enc", "version": "59947031122606cc9926d598454e7e3e9c316e2b", "licenses": [{ "license": { "id": "MIT" } }], "properties": [{ "name": "texture-compression-online.lifecycle", "value": "frozen" }], "externalReferences": [{ "type": "vcs", "url": "https://github.com/0xc0de/bc6h_enc" }] },
+    { "type": "library", "bom-ref": "bcdec@93628fe", "name": "bcdec", "version": "93628fe5627102fe5187b7eeb99122dec6612c36", "licenses": [{ "license": { "id": "MIT" } }], "properties": [{ "name": "texture-compression-online.lifecycle", "value": "active" }], "externalReferences": [{ "type": "vcs", "url": "https://github.com/iOrange/bcdec" }] },
+    { "type": "library", "bom-ref": "crunch@36479bc", "name": "crunch", "version": "36479bc697be19168daafbf15f47f3c60ccec004", "licenses": [{ "license": { "name": "Public domain dedication with fallback clauses" } }], "properties": [{ "name": "texture-compression-online.lifecycle", "value": "frozen" }, { "name": "texture-compression-online.upstream-base", "value": "36479bc697be19168daafbf15f47f3c60ccec004" }], "externalReferences": [{ "type": "vcs", "url": "https://github.com/BinomialLLC/crunch" }] },
+    { "type": "library", "bom-ref": "etc2comp@39422c1", "name": "etc2comp", "version": "39422c1aa2f4889d636db5790af1d0be6ff3a226", "licenses": [{ "license": { "id": "Apache-2.0" } }], "properties": [{ "name": "texture-compression-online.lifecycle", "value": "active" }], "externalReferences": [{ "type": "vcs", "url": "https://github.com/google/etc2comp" }] },
+    { "type": "library", "bom-ref": "detex@cab1158", "name": "detex", "version": "cab11584d9be140602a66fd9a88ef0b99f08a97a", "licenses": [{ "license": { "id": "ISC" } }], "properties": [{ "name": "texture-compression-online.lifecycle", "value": "active" }], "externalReferences": [{ "type": "vcs", "url": "https://github.com/hglm/detex" }] },
+    { "type": "library", "bom-ref": "ktx_software@d58b713", "name": "ktx_software", "version": "d58b713c1e010ca51870838e870bcaf542713031", "licenses": [{ "license": { "id": "Apache-2.0" } }], "properties": [{ "name": "texture-compression-online.etc-unpack", "value": "OFF" }], "externalReferences": [{ "type": "vcs", "url": "https://github.com/KhronosGroup/KTX-Software" }] },
+    { "type": "library", "bom-ref": "google_image_compression@eafcd80", "name": "google_image_compression", "version": "eafcd805a2ee6af9937f62e316b1c59c7a63b907", "licenses": [{ "license": { "id": "Apache-2.0" } }], "properties": [{ "name": "texture-compression-online.lifecycle", "value": "frozen" }, { "name": "texture-compression-online.upstream-status", "value": "archived" }], "externalReferences": [{ "type": "vcs", "url": "https://github.com/google/image-compression" }] },
+    { "type": "library", "bom-ref": "pvr_sdk@2b1bf2f", "name": "pvr_sdk", "version": "2b1bf2f14d3365d0bb801e2a6a131a319d3a2e48", "licenses": [{ "license": { "id": "MIT" } }], "externalReferences": [{ "type": "vcs", "url": "https://github.com/powervr-graphics/Native_SDK" }] },
+    { "type": "library", "bom-ref": "pvrtc_compressor@ac1edb3", "name": "pvrtc_compressor", "version": "ac1edb38039d6b1bff183ae840689925e53e5822", "licenses": [{ "license": { "id": "BSD-3-Clause" } }], "properties": [{ "name": "texture-compression-online.lifecycle", "value": "frozen" }, { "name": "texture-compression-online.upstream-base", "value": "ac1edb38039d6b1bff183ae840689925e53e5822" }], "externalReferences": [{ "type": "vcs", "url": "https://github.com/FrozenStormInteractive/pvrtc-compressor" }] }
+  ],
+  "dependencies": [
+    { "ref": "texture-compression-online", "dependsOn": ["emsdk@e3a0604", "astc_encoder@baff485", "basis_universal@9bebe16", "bcnenc@f66c2e4", "bc6h_enc@5994703", "bcdec@93628fe", "crunch@36479bc", "etc2comp@39422c1", "detex@cab1158", "ktx_software@d58b713", "google_image_compression@eafcd80", "pvr_sdk@2b1bf2f", "pvrtc_compressor@ac1edb3"] }
+  ]
+}

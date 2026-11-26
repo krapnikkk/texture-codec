@@ -1,0 +1,202 @@
+{
+  "schemaVersion": 1,
+  "toolchain": {
+    "name": "emsdk",
+    "sourceRepository": "https://github.com/emscripten-core/emsdk",
+    "sourceCommit": "e3a0604c3d130d6ab2c40e14a1861accd939a255",
+    "versionHint": "6.0.7",
+    "emscriptenCommit": "4483d70a78098ed5d860dff2dc21f3025b2da2ee"
+  },
+  "components": [
+    {
+      "name": "astc_encoder",
+      "sourceRepository": "https://github.com/ARM-software/astc-encoder",
+      "sourcePath": "third_party/astc_encoder",
+      "sourceCommit": "baff485b0ff36d2f95d28961605106502c653966",
+      "license": "Apache-2.0",
+      "licenseFile": "third_party/astc_encoder/LICENSE.txt",
+      "buildRecipe": "scripts/wasm/native/astc/CMakeLists.txt",
+      "localAdapterSource": "scripts/wasm/native/astc/astcenc_wasm.cpp",
+      "buildFlags": ["Release", "ASTCENC_ISA_NONE=ON", "ASTCENC_PRF_HDR", "ASTCENC_TYPE_F32", "EXPORT_ES6=1", "ENVIRONMENT=web,worker", "ALLOW_MEMORY_GROWTH=1"],
+      "artifacts": [
+        { "path": "wasm/astc/astcenc.js", "bytes": 34264, "sha256": "5e2b9b4a09bd1674a4bad6d4c22201a24633a1bdb9568bd25ce0c3fe10e62bf1" },
+        { "path": "wasm/astc/astcenc.wasm", "bytes": 221586, "sha256": "4434fbe4e0e2adfb68a1d52d0c382857d273169e616b763ef7c6648bf679c81f" }
+      ]
+    },
+    {
+      "name": "basis_universal",
+      "sourceRepository": "https://github.com/BinomialLLC/basis_universal",
+      "sourcePath": "third_party/basis_universal",
+      "sourceCommit": "9bebe16726b3a61c8c213eeee3b7cffb462ef34e",
+      "license": "Apache-2.0",
+      "licenseFile": "third_party/basis_universal/LICENSE",
+      "noticeFile": "third_party/basis_universal/NOTICE",
+      "buildRecipe": "scripts/wasm/native/basis-encoder/CMakeLists.txt",
+      "buildFlags": ["Release", "encoder", "transcoder", "EXPORT_ES6=1", "ENVIRONMENT=web,worker", "WebAssembly"],
+      "artifacts": [
+        { "path": "wasm/basis/encoder/basis_encoder.js", "bytes": 103331, "sha256": "ef27403996bd930939ad0cd5d8b84e25dd97481c59e8e344b8b960345af3a476" },
+        { "path": "wasm/basis/encoder/basis_encoder.wasm", "bytes": 3278044, "sha256": "8663f711875e8e78d24738e69223956605306aee50be2767aa462a77729af8f9" },
+        { "path": "wasm/basis/transcoder/basis_transcoder.js", "bytes": 50027, "sha256": "8aaed17ded5911d572ca89acdc7f9dba195cfc7c67be59c15978d7c20d5f1827" },
+        { "path": "wasm/basis/transcoder/basis_transcoder.wasm", "bytes": 1056989, "sha256": "ea207af5ce024369057431996a8d1de03548fe8afdf5f52c6f29a3dfce39dc73" }
+      ]
+    },
+    {
+      "name": "bcnenc",
+      "sourceRepository": "https://github.com/richgel999/bc7enc",
+      "sourcePath": "third_party/bcnenc",
+      "sourceCommit": "f66c2e489b07138f2673a2fb3d27c1aa1d565c48",
+      "lifecycle": "frozen",
+      "license": "MIT",
+      "licenseFile": "third_party/bcnenc/LICENSE",
+      "buildRecipe": "scripts/wasm/build-all.mjs",
+      "localAdapterSource": "scripts/wasm/native/bcn/bcn_wrapper.cpp",
+      "buildFlags": ["em++", "-O3", "-flto", "EXPORT_ES6=1", "ENVIRONMENT=web,worker", "ALLOW_MEMORY_GROWTH=1"],
+      "artifacts": [
+        { "path": "wasm/bcnenc/bcn.js", "bytes": 15201, "sha256": "48bb4ce40e7bbef11e2ecfca1cf13541397cac42a07a5fdca4b6306b5156d79c" },
+        { "path": "wasm/bcnenc/bcn.wasm", "bytes": 392663, "sha256": "977a6301b8d4613a40b2c1a7b5c1eecf4853cd40207e20d7a2bd0d51d5d04412" }
+      ]
+    },
+    {
+      "name": "bc6h_enc",
+      "sourceRepository": "https://github.com/0xc0de/bc6h_enc",
+      "sourcePath": "third_party/bc6h_enc",
+      "sourceCommit": "59947031122606cc9926d598454e7e3e9c316e2b",
+      "lifecycle": "frozen",
+      "linkedInto": "bcnenc",
+      "license": "MIT",
+      "licenseFile": "third_party/bc6h_enc/LICENSE",
+      "buildRecipe": "scripts/wasm/build-all.mjs",
+      "localAdapterSource": "scripts/wasm/native/bcn_api.cpp",
+      "buildFlags": ["em++", "-O3", "-flto", "EXPORT_ES6=1", "ENVIRONMENT=web,worker", "ALLOW_MEMORY_GROWTH=1"],
+      "artifacts": []
+    },
+    {
+      "name": "bcdec",
+      "sourceRepository": "https://github.com/iOrange/bcdec",
+      "sourcePath": "third_party/bcdec",
+      "sourceCommit": "93628fe5627102fe5187b7eeb99122dec6612c36",
+      "lifecycle": "active",
+      "license": "MIT",
+      "licenseFile": "third_party/bcdec/LICENSE",
+      "buildRecipe": "scripts/wasm/build-all.mjs",
+      "localAdapterSource": "scripts/wasm/native/bcdec_api.cpp",
+      "buildFlags": ["em++", "C++17", "BCDEC_BC4BC5_PRECISE", "-O3", "-flto", "EXPORT_ES6=1", "ENVIRONMENT=web,worker", "ALLOW_MEMORY_GROWTH=1"],
+      "artifacts": [
+        { "path": "wasm/bcdec/bcdec.js", "bytes": 7817, "sha256": "2135f602c31891cb9161ffd9080bbfac62e8acf14038b6ead9da28a0772191d5" },
+        { "path": "wasm/bcdec/bcdec.wasm", "bytes": 27603, "sha256": "62ee03b925884766c462b9d8e6dfe493986129ba44689c01178bcbfa81b26abe" }
+      ]
+    },
+    {
+      "name": "crunch",
+      "sourceRepository": "https://github.com/BinomialLLC/crunch",
+      "sourcePath": "third_party/crunch",
+      "sourceCommit": "36479bc697be19168daafbf15f47f3c60ccec004",
+      "lifecycle": "frozen",
+      "license": "LicenseRef-Crunch-Public-Domain",
+      "licenseFile": "third_party/crunch/license.txt",
+      "buildRecipe": "scripts/wasm/build-all.mjs",
+      "localAdapterSource": "scripts/wasm/native/crunch_asset_api.cpp",
+      "patches": ["scripts/wasm/patches/crunch/0001-emscripten-timer.patch"],
+      "buildFlags": ["em++", "-O3", "-flto", "PLATFORM_NACL", "CRNLIB_ANSI_CPLUSPLUS=1", "EXPORT_ES6=1", "ENVIRONMENT=web,worker"],
+      "artifacts": [
+        { "path": "wasm/crunch/crunch.js", "bytes": 9721, "sha256": "97c3723b3ce187f270cffca0eb8542ab7e23957fa25bd58782aeb4112d8520c6" },
+        { "path": "wasm/crunch/crunch.wasm", "bytes": 479240, "sha256": "cf9601b15604271d5c6779b5bc14708cb529b8f036ebed8e6d7575b2f59b665f" }
+      ]
+    },
+    {
+      "name": "etc2comp",
+      "sourceRepository": "https://github.com/google/etc2comp",
+      "sourcePath": "third_party/etc2comp",
+      "sourceCommit": "39422c1aa2f4889d636db5790af1d0be6ff3a226",
+      "lifecycle": "active",
+      "license": "Apache-2.0",
+      "licenseFile": "third_party/etc2comp/LICENSE",
+      "buildRecipe": "scripts/wasm/build-all.mjs",
+      "localAdapterSource": "scripts/wasm/native/etc/etc_api.cpp",
+      "patches": ["scripts/wasm/patches/etc2comp/0001-emscripten-single-thread-and-signed-eac.patch"],
+      "buildFlags": ["em++", "C++17", "-O3", "-flto", "EXPORT_ES6=1", "ENVIRONMENT=web,worker", "ALLOW_MEMORY_GROWTH=1", "MALLOC=emmalloc"],
+      "artifacts": [
+        { "path": "wasm/etc/etc.js", "bytes": 10721, "sha256": "b0e825bc80290c13beb9778cc8ac52bb11dc401094bff096012f881b63128cd7" },
+        { "path": "wasm/etc/etc.wasm", "bytes": 125679, "sha256": "37509546b33670ef3e9ec0869501e4b4f9b0b0c341133b80d1c0bbb935c9b6ae" }
+      ]
+    },
+    {
+      "name": "detex",
+      "sourceRepository": "https://github.com/hglm/detex",
+      "sourcePath": "third_party/detex",
+      "sourceCommit": "cab11584d9be140602a66fd9a88ef0b99f08a97a",
+      "lifecycle": "active",
+      "linkedInto": "etc",
+      "license": "ISC",
+      "licenseFile": "third_party/detex/LICENSE",
+      "buildRecipe": "scripts/wasm/build-all.mjs",
+      "localAdapterSource": "scripts/wasm/native/etc/etc_api.cpp",
+      "patches": ["scripts/wasm/patches/detex/0001-signed-eac-base-minus128.patch"],
+      "buildFlags": ["emcc", "C99", "-O3", "-flto", "EXPORT_ES6=1", "ENVIRONMENT=web,worker", "ALLOW_MEMORY_GROWTH=1"],
+      "artifacts": []
+    },
+    {
+      "name": "ktx_software",
+      "sourceRepository": "https://github.com/KhronosGroup/KTX-Software",
+      "sourcePath": "third_party/ktx_software",
+      "sourceCommit": "d58b713c1e010ca51870838e870bcaf542713031",
+      "license": "Apache-2.0",
+      "licenseFile": "third_party/ktx_software/LICENSE.md",
+      "noticeFile": "third_party/ktx_software/NOTICE.md",
+      "buildRecipe": "scripts/wasm/native/ktx2/CMakeLists.txt",
+      "buildFlags": ["Release", "LIBKTX_FEATURE_ETC_UNPACK=OFF", "KTX_FEATURE_TESTS=OFF", "KTX_FEATURE_TOOLS=OFF", "EXPORT_ES6=1", "ENVIRONMENT=web,worker", "target=ktx_js"],
+      "artifacts": [
+        { "path": "wasm/ktx2/libktx.js", "bytes": 185868, "sha256": "08e2877c529d3acb263c1cee863a1858decf85c1dd3e048ec99a66f7e2d93a68" },
+        { "path": "wasm/ktx2/libktx.wasm", "bytes": 2490841, "sha256": "238807720e7224be6aa6aabaa0b681adaaaf7a6e8c56880017968772e1e12591" }
+      ]
+    },
+    {
+      "name": "google_image_compression",
+      "sourceRepository": "https://github.com/google/image-compression",
+      "sourcePath": "third_party/google_image_compression",
+      "sourceCommit": "eafcd805a2ee6af9937f62e316b1c59c7a63b907",
+      "lifecycle": "frozen",
+      "license": "Apache-2.0",
+      "licenseFile": "third_party/google_image_compression/LICENSE",
+      "buildRecipe": "scripts/wasm/build-all.mjs",
+      "localAdapterSource": "scripts/wasm/native/pvrtc1_2bpp_api.cpp",
+      "buildFlags": ["em++", "C++17", "IS_LITTLE_ENDIAN", "-O3", "-flto", "EXPORT_ES6=1", "ENVIRONMENT=web,worker", "ALLOW_MEMORY_GROWTH=1", "MALLOC=emmalloc"],
+      "artifacts": [
+        { "path": "wasm/pvrtc1-2bpp/pvrtc1-2bpp.js", "bytes": 10349, "sha256": "d3c429720b961bd36c256609a27804c98f202d08f4fadb86394de655791baaef" },
+        { "path": "wasm/pvrtc1-2bpp/pvrtc1-2bpp.wasm", "bytes": 26102, "sha256": "1b04fde4f962f44805d4ae6d0a3f8a761b20b0a3b13ba0028040665004b2d9f2" }
+      ]
+    },
+    {
+      "name": "pvr_sdk",
+      "sourceRepository": "https://github.com/powervr-graphics/Native_SDK",
+      "sourcePath": "third_party/pvr_sdk",
+      "sourceCommit": "2b1bf2f14d3365d0bb801e2a6a131a319d3a2e48",
+      "license": "MIT",
+      "licenseFile": "third_party/pvr_sdk/LICENSE.md",
+      "buildRecipe": "scripts/wasm/build-all.mjs",
+      "localAdapterSource": "scripts/wasm/native/pvr_core_api.cpp",
+      "buildFlags": ["em++", "C++17", "-O3", "-flto", "-fexceptions", "PVRTDecompressPVRTC", "TextureWriterPVR", "EXPORT_ES6=1", "ENVIRONMENT=web,worker", "ALLOW_MEMORY_GROWTH=1", "FILESYSTEM=0", "MALLOC=emmalloc"],
+      "artifacts": [
+        { "path": "wasm/pvr-core/pvr-core.js", "bytes": 21434, "sha256": "d11906c366b9ea8f0c3655dbc5707e059276b76a95ec20d98985bdc8b0343a06" },
+        { "path": "wasm/pvr-core/pvr-core.wasm", "bytes": 219350, "sha256": "89f35fcce70a8987da90005790c3b4af94cd9384a0346e5b60ea1fe7c43ec9a9" }
+      ]
+    },
+    {
+      "name": "pvrtc_compressor",
+      "sourceRepository": "https://github.com/FrozenStormInteractive/pvrtc-compressor",
+      "sourcePath": "third_party/pvrtc_compressor",
+      "sourceCommit": "ac1edb38039d6b1bff183ae840689925e53e5822",
+      "lifecycle": "frozen",
+      "license": "BSD-3-Clause",
+      "licenseFile": "third_party/pvrtc_compressor/LICENSE.TXT",
+      "buildRecipe": "scripts/wasm/build-all.mjs",
+      "localAdapterSource": "scripts/wasm/native/pvrtc/bindings.cpp",
+      "patches": ["scripts/wasm/patches/pvrtc_compressor/0001-include-bitmap.patch"],
+      "buildFlags": ["em++", "-O3", "-flto", "EXPORT_ES6=1", "ENVIRONMENT=web,worker", "ALLOW_MEMORY_GROWTH=1"],
+      "artifacts": [
+        { "path": "wasm/pvrtc/pvrtc.js", "bytes": 30312, "sha256": "b9e75c43271e28651e0fb7ea1c160866d82dbd770f68d9871554c9fccbbd0926" },
+        { "path": "wasm/pvrtc/pvrtc.wasm", "bytes": 33972, "sha256": "b374171f66e5366ce2d57d465757194d9f703719f361f88b8687094f8d4fd9e8" }
+      ]
+    }
+  ]
+}

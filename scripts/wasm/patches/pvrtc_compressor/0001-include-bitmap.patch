@@ -1,0 +1,10 @@
+diff --git a/RgbaBitmap.h b/RgbaBitmap.h
+--- a/RgbaBitmap.h
++++ b/RgbaBitmap.h
+@@ -1,5 +1,6 @@
+ #pragma once
+ 
++#include "Bitmap.h"
+ #include "ColorRgba.h"
+ 
+ namespace Javelin {

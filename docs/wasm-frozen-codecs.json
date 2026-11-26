@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 2,
+  "policy": "frozen-legacy-codec-v2",
+  "effectiveDate": "2026-11-26",
+  "reviewCadence": "event-driven-only",
+  "allowedChangeTriggers": [
+    "critical-security-fix",
+    "emsdk-build-breakage",
+    "certified-correctness-fix"
+  ],
+  "repositories": [
+    {
+      "name": "bcnenc",
+      "sourcePath": "third_party/bcnenc",
+      "sourceRepository": "https://github.com/richgel999/bc7enc",
+      "officialUpstream": "https://github.com/richgel999/bc7enc",
+      "upstreamBase": "f66c2e489b07138f2673a2fb3d27c1aa1d565c48",
+      "frozenCommit": "f66c2e489b07138f2673a2fb3d27c1aa1d565c48",
+      "localPatchFiles": [],
+      "localNativeSources": [
+        "scripts/wasm/native/bcn/bcn_wrapper.cpp",
+        "scripts/wasm/native/bcn_api.cpp"
+      ],
+      "lifecycle": "frozen",
+      "updateFrequency": "event-driven-only",
+      "replacementPreference": "Prefer a maintained BCn implementation before expanding legacy bc7enc bindings."
+    },
+    {
+      "name": "crunch",
+      "sourcePath": "third_party/crunch",
+      "sourceRepository": "https://github.com/BinomialLLC/crunch",
+      "officialUpstream": "https://github.com/BinomialLLC/crunch",
+      "upstreamBase": "36479bc697be19168daafbf15f47f3c60ccec004",
+      "frozenCommit": "36479bc697be19168daafbf15f47f3c60ccec004",
+      "localPatchFiles": [
+        "scripts/wasm/patches/crunch/0001-emscripten-timer.patch"
+      ],
+      "localNativeSources": [
+        "scripts/wasm/native/crunch_asset_api.cpp"
+      ],
+      "lifecycle": "frozen",
+      "updateFrequency": "event-driven-only",
+      "replacementPreference": "Replace CRN support before undertaking a broad legacy-code modernization."
+    },
+    {
+      "name": "pvrtc_compressor",
+      "sourcePath": "third_party/pvrtc_compressor",
+      "sourceRepository": "https://github.com/FrozenStormInteractive/pvrtc-compressor",
+      "officialUpstream": "https://github.com/FrozenStormInteractive/pvrtc-compressor",
+      "upstreamBase": "ac1edb38039d6b1bff183ae840689925e53e5822",
+      "frozenCommit": "ac1edb38039d6b1bff183ae840689925e53e5822",
+      "localPatchFiles": [
+        "scripts/wasm/patches/pvrtc_compressor/0001-include-bitmap.patch"
+      ],
+      "localNativeSources": [
+        "scripts/wasm/native/pvrtc/bindings.cpp"
+      ],
+      "lifecycle": "frozen",
+      "updateFrequency": "event-driven-only",
+      "replacementPreference": "Prefer a maintained or vendor-certified PVRTC implementation for new capability."
+    }
+  ]
+}

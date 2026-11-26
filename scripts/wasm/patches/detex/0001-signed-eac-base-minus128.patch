@@ -1,0 +1,15 @@
+diff --git a/decompress-eac.c b/decompress-eac.c
+--- a/decompress-eac.c
++++ b/decompress-eac.c
+@@ -180,9 +180,9 @@ static DETEX_INLINE_ONLY bool DecodeBlockEACSigned11Bit(uint64_t qword, int shif
+ static DETEX_INLINE_ONLY bool DecodeBlockEACSigned11Bit(uint64_t qword, int shift, int offset,
+ uint8_t *pixel_buffer) {
+ 	int base_codeword = (int8_t)((qword & 0xFF00000000000000) >> 56);	// Signed 8 bits.
+ 	if (base_codeword == - 128)
+-		// Not allowed in encoding. Decoder should handle it but we don't do that yet.
+-		return false;
++		// Khronos OpenGL ES 3.0 / Data Format Spec mandates treating -128 as -127.
++		base_codeword = - 127;
+ 	int base_codeword_times_8 = base_codeword << 3;				// Arithmetic shift.
+ 	int modifier_index = (qword & 0x000F000000000000) >> 48;
+ 	const int8_t *modifier_table = eac_modifier_table[modifier_index];

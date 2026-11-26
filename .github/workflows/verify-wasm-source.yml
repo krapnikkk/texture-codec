@@ -1,0 +1,33 @@
+name: Verify WASM Source Contracts
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.gitmodules'
+      - 'third_party/**'
+      - 'scripts/wasm/**'
+      - 'docs/wasm-*'
+      - 'wasm/**'
+      - 'src/wasm-modules/**'
+      - '.github/workflows/verify-wasm-source.yml'
+
+jobs:
+  wasm-source:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Verify WASM source contracts, dependency policy, and provenance
+        run: |
+          pnpm run verify:wasm-source
+          pnpm run wasm:provenance

@@ -1,0 +1,11 @@
+{
+  "name": "texture-codec-example-node-esm",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "verify": "node verify.mjs"
+  },
+  "dependencies": {
+    "texture-codec": "workspace:*"
+  }
+}

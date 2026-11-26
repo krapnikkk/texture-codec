@@ -1,0 +1,493 @@
+{
+  "description": "External PVR interoperability corpus. Files are fetched verbatim from the pinned upstream commits by `pnpm run wasm:corpus` into conformance/fixtures/ and are not tracked in this repository.",
+  "sources": {
+    "native-sdk": {
+      "repository": "powervr-graphics/Native_SDK",
+      "commit": "2b1bf2f14d3365d0bb801e2a6a131a319d3a2e48",
+      "license": "pvr/official/LICENSE.Native_SDK.md"
+    },
+    "tacent": {
+      "repository": "bluescan/tacent",
+      "commit": "c3d971e6b964026004a5c7fd4e08735bcba01bf1",
+      "license": "pvr/tacent/LICENSE.Tacent"
+    }
+  },
+  "files": [
+    {
+      "path": "pvr/official/a8-512x512-mips.pvr",
+      "source": "native-sdk",
+      "upstreamPath": "examples/assets/Fonts/Inconsolata.pvr",
+      "size": 352312,
+      "sha256": "77e5af542b989af26e8dbc86e9aeee4a691f0be18f21c4923c68c2ccca8d6f0c"
+    },
+    {
+      "path": "pvr/official/astc4x4-256x16-mips.pvr",
+      "source": "native-sdk",
+      "upstreamPath": "examples/assets/Postprocessing/lut_cool_16_astc.pvr",
+      "size": 5716,
+      "sha256": "4b428d3d717b84cb6a1014db5cea5e5c1b576018bf23d6787feb34041e9a8097"
+    },
+    {
+      "path": "pvr/official/la8-256x512-mips.pvr",
+      "source": "native-sdk",
+      "upstreamPath": "examples/assets/Fonts/arial_36.pvr",
+      "size": 353613,
+      "sha256": "265c488820723c9ad1a5c7fab390c0225f040eb5851094b515c25f49de613498"
+    },
+    {
+      "path": "pvr/official/pvrtc4-rgb-256x256-mips.pvr",
+      "source": "native-sdk",
+      "upstreamPath": "examples/assets/GnomeHorde/gnome_shadow.pvr",
+      "size": 43843,
+      "sha256": "52183a3d14632fe1fe4377a0f1bf3d35dfa7fb52293b5dbe4cb611030ccd8791"
+    },
+    {
+      "path": "pvr/official/pvrtc4-rgba-512x512-mips.pvr",
+      "source": "native-sdk",
+      "upstreamPath": "examples/assets/RayTracingReflections/Orange.pvr",
+      "size": 174916,
+      "sha256": "de8240ccc67b3553551a4b860060f74a8cb455f48107a120d781cd79c98e09e4"
+    },
+    {
+      "path": "pvr/official/pvrtc4-rgba-v2-1024x1024-mips.pvr",
+      "source": "native-sdk",
+      "upstreamPath": "examples/assets/sphereGltf/sphereTex.pvr",
+      "size": 699188,
+      "sha256": "8654df9df8c16464d67954fca1f34a7a451b8a7365df97b29880a2411be27070"
+    },
+    {
+      "path": "pvr/official/rg16f-256x256.pvr",
+      "source": "native-sdk",
+      "upstreamPath": "examples/assets/PBR/brdfLUT.pvr",
+      "size": 262196,
+      "sha256": "6ef3fe3e16c9f47baa3c4de52a8a04592e55478fa126efe8ec0522f0aaa65c2e"
+    },
+    {
+      "path": "pvr/official/rgb8-256x16.pvr",
+      "source": "native-sdk",
+      "upstreamPath": "examples/assets/Postprocessing/lut_cool_16.pvr",
+      "size": 12340,
+      "sha256": "d5ec092a2dd021f3926d2feabd6739ecd596f3d8634e59fa92a140f9ca69cfc3"
+    },
+    {
+      "path": "pvr/official/rgba16f-linear-64x64-cube-mips.pvr",
+      "source": "native-sdk",
+      "upstreamPath": "examples/assets/Environments/LancellottiChapel_Irradiance.pvr",
+      "size": 262180,
+      "sha256": "ee4a538f41d41bf267d0ab1446bc4de98a885b1a88faf8512af176882796229d"
+    },
+    {
+      "path": "pvr/tacent/a1r5g5b5_unorm_lrgb_rgba_t.pvr",
+      "source": "tacent",
+      "upstreamPath": "UnitTests/TestData/Images/PVR_V3/A1R5G5B5+G3B5A1R5G2_UNORM_lRGB_RGBA_T.pvr",
+      "size": 1843268,
+      "sha256": "7c68214eb66b6ffc4850258ffb8b711c9ca9eb65144aa57be847e5de2065b62e"
+    },
+    {
+      "path": "pvr/tacent/argb4_unorm_lrgb_rgba_tm.pvr",
+      "source": "tacent",
+      "upstreamPath": "UnitTests/TestData/Images/PVR_V3/A4R4G4B4+G4B4A4R4_UNORM_lRGB_RGBA_TM.pvr",
+      "size": 2457594,
+      "sha256": "fd1092f4bb5147f272880626140b8a8b641e3d282c5d0f9d1bae86daa607e756"
+    },
+    {
+      "path": "pvr/tacent/argb4_unorm_lrgb_rgba_tp.pvr",
+      "source": "tacent",
+      "upstreamPath": "UnitTests/TestData/Images/PVR_V3/A4R4G4B4+G4B4A4R4_UNORM_lRGB_RGBA_TP.pvr",
+      "size": 1843283,
+      "sha256": "29af2b4b50b31bfd12652e8d1d65e91b46fe271122407b07b2de6ac6e65d772f"
+    },
+    {
+      "path": "pvr/tacent/astc10x10_unorm_srgb_rgba_t.pvr",
+      "source": "tacent",
+      "upstreamPath": "UnitTests/TestData/Images/PVR_V3/ASTC10X10_UNORM_sRGB_RGBA_T.pvr",
+      "size": 147524,
+      "sha256": "98bb36b694809fac38a5b45d30f8c27f6532a761575b16b6e257170d7ff8dc05"
+    },
+    {
+      "path": "pvr/tacent/astc10x5_unorm_srgb_rgba_t.pvr",
+      "source": "tacent",
+      "upstreamPath": "UnitTests/TestData/Images/PVR_V3/ASTC10X5_UNORM_sRGB_RGBA_T.pvr",
+      "size": 294980,
+      "sha256": "3a00a88e628ddc46101842ca89737de50c8b4941080edb485da4985342eb6669"
+    },
+    {
+      "path": "pvr/tacent/astc10x6_unorm_srgb_rgba_t.pvr",
+      "source": "tacent",
+      "upstreamPath": "UnitTests/TestData/Images/PVR_V3/ASTC10X6_UNORM_sRGB_RGBA_T.pvr",
+      "size": 245828,
+      "sha256": "1e9dfcfa9efde80f2d319f4c298b8c4c1e546b4a9af14cd9b43f48c17bb81ef7"
+    },
+    {
+      "path": "pvr/tacent/astc10x8_unorm_srgb_rgba_t.pvr",
+      "source": "tacent",
+      "upstreamPath": "UnitTests/TestData/Images/PVR_V3/ASTC10X8_UNORM_sRGB_RGBA_T.pvr",
+      "size": 184388,
+      "sha256": "42759de57b0c4291b96e5ea2a96279a5ce62064dcbcbfdb6ae13e0dc0592ddfc"
+    },
+    {
+      "path": "pvr/tacent/astc12x10_unorm_srgb_rgba_t.pvr",
+      "source": "tacent",
+      "upstreamPath": "UnitTests/TestData/Images/PVR_V3/ASTC12X10_UNORM_sRGB_RGBA_T.pvr",
+      "size": 123332,
+      "sha256": "605ede780b0bbf3a17469cac81b6880f9bdf764bd393f2ee7c6789651b9d1d72"
+    },
+    {
+      "path": "pvr/tacent/astc12x12_unorm_srgb_rgba_t.pvr",
+      "source": "tacent",
+      "upstreamPath": "UnitTests/TestData/Images/PVR_V3/ASTC12X12_UNORM_sRGB_RGBA_T.pvr",
+      "size": 102788,
+      "sha256": "6a027496700b68a087391ecd6bcf1eef7f8eb6be05cea98db1d6d97d5ac47617"
+    },
+    {
+      "path": "pvr/tacent/astc4x4_sfloat_linear_rgb_t.pvr",
+      "source": "tacent",
+      "upstreamPath": "UnitTests/TestData/Images/PVR_V3/ASTC4X4_SFLOAT_lRGB_RGB_T.pvr",
+      "size": 564212,
+      "sha256": "ba582c92be0a018a909e9669bbdad9bee9afd5d65d867f4c9ec4b51c6c727690"
+    },
+    {
+      "path": "pvr/tacent/astc4x4_unorm_srgb_rgb_cube_mips.pvr",
+      "source": "tacent",
+      "upstreamPath": "UnitTests/TestData/Images/PVR_V3/ASTC4X4_UNORM_sRGB_RGB_MC.pvr",
+      "size": 2097395,
+      "sha256": "d1293122389a2f043771d0b2433981267395e045d70c0e7233318cf3c65e98a0"
+    },
+    {
+      "path": "pvr/tacent/astc4x4_unorm_srgb_rgb_cube.pvr",
+      "source": "tacent",
+      "upstreamPath": "UnitTests/TestData/Images/PVR_V3/ASTC4X4_UNORM_sRGB_RGB_C.pvr",
+      "size": 1572947,
+      "sha256": "06d726dc9d56abd47196890f6b59a957c3f6a53c1c4e755408d394a941e87d27"
+    },
+    {
+      "path": "pvr/tacent/astc4x4_unorm_srgb_rgba_tm_flip_horiz.pvr",
+      "source": "tacent",
+      "upstreamPath": "UnitTests/TestData/Images/PVR_V3/ASTC4X4_UNORM_sRGB_RGBA_TM_FlipHoriz.pvr",
+      "size": 1229603,
+      "sha256": "9656bb1e8788dad994500dba7d5d3dc7a2d5ffb72aba5ac8332b5bef7535c0b7"
+    },
+    {
+      "path": "pvr/tacent/astc4x4_unorm_srgb_rgba_tm_flip_vert.pvr",
+      "source": "tacent",
+      "upstreamPath": "UnitTests/TestData/Images/PVR_V3/ASTC4X4_UNORM_sRGB_RGBA_TM_FlipVert.pvr",
+      "size": 1229603,
+      "sha256": "a259c13b13c2d8ac7b73abf95fff1f22e2e842bd2ba264a02a4b466d939aef5f"
+    },
+    {
+      "path": "pvr/tacent/astc5x4_unorm_srgb_rgba_t.pvr",
+      "source": "tacent",
+      "upstreamPath": "UnitTests/TestData/Images/PVR_V3/ASTC5X4_UNORM_sRGB_RGBA_T.pvr",
+      "size": 737348,
+      "sha256": "1e73f65382d7e6da012d4332795df2de06486c849ed46912d246ff58be40a402"
+    },
+    {
+      "path": "pvr/tacent/astc5x5_unorm_srgb_rgba_t.pvr",
+      "source": "tacent",
+      "upstreamPath": "UnitTests/TestData/Images/PVR_V3/ASTC5X5_UNORM_sRGB_RGBA_T.pvr",
+      "size": 589892,
+      "sha256": "beba0aa26c90e8e48719e8a8ebbec849bc78161a669e7d78919133d95e22f36d"
+    },
+    {
+      "path": "pvr/tacent/astc6x5_unorm_srgb_rgba_t.pvr",
+      "source": "tacent",
+      "upstreamPath": "UnitTests/TestData/Images/PVR_V3/ASTC6X5_UNORM_sRGB_RGBA_T.pvr",
+      "size": 493124,
+      "sha256": "ebac83bbd35f62dddb8777cbf6ffbfb7ed01b931010fd456ac32f30a19f1987f"
+    },
+    {
+      "path": "pvr/tacent/astc6x6_unorm_srgb_rgba_t.pvr",
+      "source": "tacent",
+      "upstreamPath": "UnitTests/TestData/Images/PVR_V3/ASTC6X6_UNORM_sRGB_RGBA_T.pvr",
+      "size": 410948,
+      "sha256": "0eccd539777c86cac93404053c37639853335e29aba7d56b15367e25dfe70714"
+    },
+    {
+      "path": "pvr/tacent/astc8x5_unorm_srgb_rgba_t.pvr",
+      "source": "tacent",
+      "upstreamPath": "UnitTests/TestData/Images/PVR_V3/ASTC8X5_UNORM_sRGB_RGBA_T.pvr",
+      "size": 368708,
+      "sha256": "50b79fb432ead33ca9b1906af9ae4f157991c8b12763125ca8b624aaef13dfa0"
+    },
+    {
+      "path": "pvr/tacent/astc8x6_unorm_srgb_rgba_t.pvr",
+      "source": "tacent",
+      "upstreamPath": "UnitTests/TestData/Images/PVR_V3/ASTC8X6_UNORM_sRGB_RGBA_T.pvr",
+      "size": 307268,
+      "sha256": "bc5f3cf298b3bf3eafb141e8484250e763916feabaf5c9731f77333f201117eb"
+    },
+    {
+      "path": "pvr/tacent/astc8x8_unorm_srgb_rgba_t.pvr",
+      "source": "tacent",
+      "upstreamPath": "UnitTests/TestData/Images/PVR_V3/ASTC8X8_UNORM_sRGB_RGBA_T.pvr",
+      "size": 230468,
+      "sha256": "40b4d8bdc41a7db71abcaaeaf367efaf7ada1ab858a462f677a372b4e4b0e1f4"
+    },
+    {
+      "path": "pvr/tacent/b10g11r11_ufloat_hdr_linear_rgb_tm.pvr",
+      "source": "tacent",
+      "upstreamPath": "UnitTests/TestData/Images/PVR_V3/B10G11R11uf_UFLOAT_HDRa_RGB_TM.pvr",
+      "size": 4915120,
+      "sha256": "c2fb8c2fea16fa611c7eac0ba1cec342dc441d2d8fd9c2ff735383c25db131af"
+    },
+    {
+      "path": "pvr/tacent/bc1_unorm_srgb_rgb_tm.pvr",
+      "source": "tacent",
+      "upstreamPath": "UnitTests/TestData/Images/PVR_V3/BC1DXT1_UNORM_sRGB_RGB_TM.pvr",
+      "size": 614828,
+      "sha256": "1051e2e9965be539d7a778899cfc6394d4573f1d3f47dd5227e5771fc9b282d4"
+    },
+    {
+      "path": "pvr/tacent/bc1_unorm_srgb_rgba_t.pvr",
+      "source": "tacent",
+      "upstreamPath": "UnitTests/TestData/Images/PVR_V3/BC1DXT1_UNORM_sRGB_RGBA_T.pvr",
+      "size": 460868,
+      "sha256": "ffc6345e90f883f5011e741ade8955918676581b58c88a8db85683aaa52a50fc"
+    },
+    {
+      "path": "pvr/tacent/bc2_unorm_srgb_rgba_t.pvr",
+      "source": "tacent",
+      "upstreamPath": "UnitTests/TestData/Images/PVR_V3/BC2DXT2DXT3_UNORM_sRGB_RGBA_T.pvr",
+      "size": 921668,
+      "sha256": "f6a6db5191bdfecfac3330375384be3d2a0b6f410f6d8872832478e9df5cb308"
+    },
+    {
+      "path": "pvr/tacent/bc3_unorm_srgb_rgba_t.pvr",
+      "source": "tacent",
+      "upstreamPath": "UnitTests/TestData/Images/PVR_V3/BC3DXT4DXT5_UNORM_sRGB_RGBA_T.pvr",
+      "size": 921668,
+      "sha256": "6ab81bfadd56125bf7f582bc1d03a3dd0758f888f3a560c8e3aeace0089f81bc"
+    },
+    {
+      "path": "pvr/tacent/bc3_unorm_srgb_rgba_tm.pvr",
+      "source": "tacent",
+      "upstreamPath": "UnitTests/TestData/Images/PVR_V3/BC3DXT4DXT5_UNORM_sRGB_RGBA_TM.pvr",
+      "size": 1229588,
+      "sha256": "a14183f8b64dcdf9b02320becd1d4b84759b0b09ec0c1b3c8c5437a78e7ac549"
+    },
+    {
+      "path": "pvr/tacent/bc4s_snorm_lrgb_r_t.pvr",
+      "source": "tacent",
+      "upstreamPath": "UnitTests/TestData/Images/PVR_V3/BC4ATI1S_SNORM_lRGB_R_T.pvr",
+      "size": 460868,
+      "sha256": "9276cb58f5b40539843b1b4c708efc4e333b22f9f07366e8ede4fda3647c3734"
+    },
+    {
+      "path": "pvr/tacent/bc4u_unorm_lrgb_r_t.pvr",
+      "source": "tacent",
+      "upstreamPath": "UnitTests/TestData/Images/PVR_V3/BC4ATI1U_UNORM_lRGB_R_T.pvr",
+      "size": 460868,
+      "sha256": "f426fbae624e79644c9f753f31cbce07276bfb5bdd8915b94e561ea8e6fada13"
+    },
+    {
+      "path": "pvr/tacent/bc5s_snorm_lrgb_rg_t.pvr",
+      "source": "tacent",
+      "upstreamPath": "UnitTests/TestData/Images/PVR_V3/BC5ATI2S_SNORM_lRGB_RG_T.pvr",
+      "size": 921668,
+      "sha256": "adda8b234deedb96c0c2267f945acb050d3796c29de071f802a59a109d85260f"
+    },
+    {
+      "path": "pvr/tacent/bc5u_unorm_lrgb_rg_t.pvr",
+      "source": "tacent",
+      "upstreamPath": "UnitTests/TestData/Images/PVR_V3/BC5ATI2U_UNORM_lRGB_RG_T.pvr",
+      "size": 921668,
+      "sha256": "9754e6318faaf2adc37f0493c418a609c23ba96b97949d6b523f93ad7b0b0c28"
+    },
+    {
+      "path": "pvr/tacent/bgra8_unorm_lrgb_rgba_v2_t.pvr",
+      "source": "tacent",
+      "upstreamPath": "UnitTests/TestData/Images/PVR_V2/B8G8R8A8_RGBA_T.pvr",
+      "size": 2097204,
+      "sha256": "1147ec7bb478373c5dafc3f17ef534ca2a025289a5ced47537f721b2f75a45c2"
+    },
+    {
+      "path": "pvr/tacent/bgra8_unorm_srgb_rgba_t.pvr",
+      "source": "tacent",
+      "upstreamPath": "UnitTests/TestData/Images/PVR_V3/B8G8R8A8_UNORM_sRGB_RGBA_T.pvr",
+      "size": 3686468,
+      "sha256": "3b4bceeb853b20a863b4c68b3c867c4ed11789450c50e2bcfa50a46e7270c985"
+    },
+    {
+      "path": "pvr/tacent/eacr11s_snorm_lrgb_r_t.pvr",
+      "source": "tacent",
+      "upstreamPath": "UnitTests/TestData/Images/PVR_V3/EACR11S_SNORM_lRGB_R_T.pvr",
+      "size": 460868,
+      "sha256": "6d3130c5dce3c6c89b85a6e342307f715015c259674211b4662cf077e2f0c90f"
+    },
+    {
+      "path": "pvr/tacent/eacr11u_unorm_lrgb_r_t.pvr",
+      "source": "tacent",
+      "upstreamPath": "UnitTests/TestData/Images/PVR_V3/EACR11U_UNORM_lRGB_R_T.pvr",
+      "size": 460868,
+      "sha256": "70690fa08cc6c958d7945fe5488713b13a62d4777b507c93a1fdbe11e511cb09"
+    },
+    {
+      "path": "pvr/tacent/eacrg11s_snorm_lrgb_rg_t.pvr",
+      "source": "tacent",
+      "upstreamPath": "UnitTests/TestData/Images/PVR_V3/EACRG11S_SNORM_lRGB_RG_T.pvr",
+      "size": 921668,
+      "sha256": "671afed559ab7f4a3b35b9e435efc02e70d365851a6a33a2b6b174c06531f791"
+    },
+    {
+      "path": "pvr/tacent/eacrg11u_unorm_lrgb_rg_t.pvr",
+      "source": "tacent",
+      "upstreamPath": "UnitTests/TestData/Images/PVR_V3/EACRG11U_UNORM_lRGB_RG_T.pvr",
+      "size": 921668,
+      "sha256": "43267bcb8d3bfed1fd7a641a3678a6bce693b5794afe83bbae79d6ad997862ae"
+    },
+    {
+      "path": "pvr/tacent/etc1_unorm_lrgb_rgb_tm.pvr",
+      "source": "tacent",
+      "upstreamPath": "UnitTests/TestData/Images/PVR_V3/ETC1_UNORM_lRGB_RGB_TM.pvr",
+      "size": 349612,
+      "sha256": "ee0e5b09012aaaa2e294b8f675d90fcfc4c31b8559d6ed770925415a06719582"
+    },
+    {
+      "path": "pvr/tacent/etc1_unorm_lrgb_rgb_v2_tm.pvr",
+      "source": "tacent",
+      "upstreamPath": "UnitTests/TestData/Images/PVR_V2/ETC1_RGB_TM.pvr",
+      "size": 349596,
+      "sha256": "144485fc1c0c065a62338848203080314d76d1f6469170939f2a1c3c4f3d048a"
+    },
+    {
+      "path": "pvr/tacent/etc2rgb_unorm_srgb_rgb_t.pvr",
+      "source": "tacent",
+      "upstreamPath": "UnitTests/TestData/Images/PVR_V3/ETC2RGB_UNORM_sRGB_RGB_T.pvr",
+      "size": 460868,
+      "sha256": "0ef156410466e615bcb8158acbe4c0be0f51c806e39d2c7ac630114fa1b1024c"
+    },
+    {
+      "path": "pvr/tacent/etc2rgba_unorm_srgb_rgba_t.pvr",
+      "source": "tacent",
+      "upstreamPath": "UnitTests/TestData/Images/PVR_V3/ETC2RGBA_UNORM_sRGB_RGBA_T.pvr",
+      "size": 921668,
+      "sha256": "347b317db98925cea51fdc8a76ca367c912533b0de1b9824dcfd13ad1e2f6a75"
+    },
+    {
+      "path": "pvr/tacent/etc2rgba1_unorm_srgb_rgba_t.pvr",
+      "source": "tacent",
+      "upstreamPath": "UnitTests/TestData/Images/PVR_V3/ETC2RGBA1_UNORM_sRGB_RGBA_T.pvr",
+      "size": 460868,
+      "sha256": "00bfbddc63357a9cb52660be9814b6dc6eb3a6944ebdfc6b64e3eeeba79fcd34"
+    },
+    {
+      "path": "pvr/tacent/pvrtc2_unorm_lrgb_rgb_v2_tm.pvr",
+      "source": "tacent",
+      "upstreamPath": "UnitTests/TestData/Images/PVR_V2/PVRBPP2_RGB_TM.pvr",
+      "size": 174932,
+      "sha256": "e02cb569e887722c41936febddd99d4934f686edfae76a3b4233743aa6998c7c"
+    },
+    {
+      "path": "pvr/tacent/pvrtc2_unorm_lrgb_rgba_v2_tm.pvr",
+      "source": "tacent",
+      "upstreamPath": "UnitTests/TestData/Images/PVR_V2/PVRBPP2_RGBA_TM.pvr",
+      "size": 174932,
+      "sha256": "9d8b3ec17d085be792b768892ee0e589fd5623cfaacadcbcfb5b99078d5403dd"
+    },
+    {
+      "path": "pvr/tacent/pvrtc2_unorm_srgb_rgb_tm.pvr",
+      "source": "tacent",
+      "upstreamPath": "UnitTests/TestData/Images/PVR_V3/PVRBPP2_UNORM_sRGB_RGB_TM.pvr",
+      "size": 174948,
+      "sha256": "c6b837fc359357ade10b22c84fe059aa2af36ed3ef043a2d7fe7148c98ce9fa1"
+    },
+    {
+      "path": "pvr/tacent/pvrtc2_unorm_srgb_rgba_tm.pvr",
+      "source": "tacent",
+      "upstreamPath": "UnitTests/TestData/Images/PVR_V3/PVRBPP2_UNORM_sRGB_RGBA_TM.pvr",
+      "size": 174948,
+      "sha256": "2a497fb03a9ab563b026fd96bd7328b03367714f9e59ca3dd3f9565bcc60c445"
+    },
+    {
+      "path": "pvr/tacent/pvrtc4_unorm_lrgb_rgb_v2_tm.pvr",
+      "source": "tacent",
+      "upstreamPath": "UnitTests/TestData/Images/PVR_V2/PVRBPP4_RGB_TM.pvr",
+      "size": 349684,
+      "sha256": "e7ae0d94aaa9753ec469eb5a0d771ca7b3c6fda75d46eabf7bd4cf8c36f98332"
+    },
+    {
+      "path": "pvr/tacent/r5g5b5a1_unorm_lrgb_rgba_t.pvr",
+      "source": "tacent",
+      "upstreamPath": "UnitTests/TestData/Images/PVR_V3/R5G5B5A1+G2B5A1R5G3_UNORM_lRGB_RGBA_T.pvr",
+      "size": 1843268,
+      "sha256": "ba858905829807731951ff703b6d886b183c2cc3cf9ea4cb1300dfa11119464f"
+    },
+    {
+      "path": "pvr/tacent/rg16_uint_lrgb_rg_t.pvr",
+      "source": "tacent",
+      "upstreamPath": "UnitTests/TestData/Images/PVR_V3/R16G16_UINT_lRGB_RG_T.pvr",
+      "size": 524356,
+      "sha256": "4843953b42c0c04238af560b4a6127d6d76278cc2ef2703e667e44de494253f6"
+    },
+    {
+      "path": "pvr/tacent/rg32_uint_lrgb_rg_t.pvr",
+      "source": "tacent",
+      "upstreamPath": "UnitTests/TestData/Images/PVR_V3/R32G32_UINT_lRGB_RG_T.pvr",
+      "size": 1048644,
+      "sha256": "f9f489d492f50bbcbec14eaa60bf20f9cb6a7cafd792a5b22876ed1cb239eb08"
+    },
+    {
+      "path": "pvr/tacent/rgb565_unorm_lrgb_rgb_t.pvr",
+      "source": "tacent",
+      "upstreamPath": "UnitTests/TestData/Images/PVR_V3/R5G6B5+G3B5R5G3_UNORM_lRGB_RGB_T.pvr",
+      "size": 1843268,
+      "sha256": "1c2592e1934b701bdc9ea4087a7e5c7f0082a515fe6d96853b7b82a724e5cb75"
+    },
+    {
+      "path": "pvr/tacent/rgb9e5_ufloat_hdr_linear_rgb_t.pvr",
+      "source": "tacent",
+      "upstreamPath": "UnitTests/TestData/Images/PVR_V3/RGB999E5+E5B9G9R9uf_UFLOAT_HDRa_RGB_T.pvr",
+      "size": 3686468,
+      "sha256": "fbdcf0e0993adeae77c554fe101e7f8d4865295d1f4379341e47bebebd44d9f0"
+    },
+    {
+      "path": "pvr/tacent/rgba32f_hdr_linear_rgba_tm.pvr",
+      "source": "tacent",
+      "upstreamPath": "UnitTests/TestData/Images/PVR_V3/R32G32B32A32f_SFLOAT_HDRa_RGBA_TM.pvr",
+      "size": 19660276,
+      "sha256": "0eb6a6259b7113e80d7fdbdf042bc37d6809c902b680559bfde1ea17b01d8d59"
+    },
+    {
+      "path": "pvr/tacent/rgba4_unorm_lrgb_rgba_t.pvr",
+      "source": "tacent",
+      "upstreamPath": "UnitTests/TestData/Images/PVR_V3/R4G4B4A4+B4A4R4G4_UNORM_lRGB_RGBA_T.pvr",
+      "size": 1843268,
+      "sha256": "a04af62358438e95fcc7185e7d90f1e7686a240a28e31122ec0efae0b291a53b"
+    },
+    {
+      "path": "pvr/tacent/rgba4_unorm_lrgb_rgba_tp.pvr",
+      "source": "tacent",
+      "upstreamPath": "UnitTests/TestData/Images/PVR_V3/R4G4B4A4+B4A4R4G4_UNORM_lRGB_RGBA_TP.pvr",
+      "size": 1843283,
+      "sha256": "affd37d8a765db7e90ad0bf2cbbc587ec1d19ae969bf9e1a89b19dbdf9e14ba7"
+    },
+    {
+      "path": "pvr/tacent/rgba8_unorm_lrgb_rgba_v2_tm.pvr",
+      "source": "tacent",
+      "upstreamPath": "UnitTests/TestData/Images/PVR_V2/R8G8B8A8_RGBA_TM.pvr",
+      "size": 2796256,
+      "sha256": "5a140c5e175f90df5dc3e2da6e18aa57205539760558aac3b8c2c4014e7c4e74"
+    },
+    {
+      "path": "pvr/tacent/rgba8_unorm_srgb_rgba_tm.pvr",
+      "source": "tacent",
+      "upstreamPath": "UnitTests/TestData/Images/PVR_V3/R8G8B8A8_UNORM_sRGB_RGBA_TM.pvr",
+      "size": 4915104,
+      "sha256": "cf780d411acd19982b47d1fbd872fd50f15e21f4dfa9280e8738c8ba54cbac5d"
+    },
+    {
+      "path": "pvr/tacent/rgbd_unorm_hdr_range8_t.pvr",
+      "source": "tacent",
+      "upstreamPath": "UnitTests/TestData/Images/PVR_V3/RGBD+R8G8B8D8_UNORM_HDRa_RGB_RANGE8_T.pvr",
+      "size": 2251508,
+      "sha256": "6860695b0036f3ff4ae4df59a993bbeea9314a70eba819a46ba104e6f13035fc"
+    },
+    {
+      "path": "pvr/tacent/rgbm_unorm_hdr_range8_t.pvr",
+      "source": "tacent",
+      "upstreamPath": "UnitTests/TestData/Images/PVR_V3/RGBM+R8G8B8M8_UNORM_HDRa_RGB_RANGE8_T.pvr",
+      "size": 2251508,
+      "sha256": "4578bdd7befc4dbba07d57efcaf5cce6c18924345294cf7bf1795f766ee67d90"
+    }
+  ]
+}

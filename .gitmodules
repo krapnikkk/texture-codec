@@ -1,0 +1,39 @@
+[submodule "third_party/astc_encoder"]
+	path = third_party/astc_encoder
+	url = https://github.com/ARM-software/astc-encoder.git
+[submodule "third_party/basis_universal"]
+	path = third_party/basis_universal
+	url = https://github.com/BinomialLLC/basis_universal
+[submodule "third_party/crunch"]
+	path = third_party/crunch
+	url = https://github.com/BinomialLLC/crunch.git
+[submodule "third_party/emsdk"]
+	path = third_party/emsdk
+	url = https://github.com/emscripten-core/emsdk
+[submodule "third_party/bcnenc"]
+	path = third_party/bcnenc
+	url = https://github.com/richgel999/bc7enc.git
+[submodule "third_party/pvrtc_compressor"]
+	path = third_party/pvrtc_compressor
+	url = https://github.com/FrozenStormInteractive/pvrtc-compressor.git
+[submodule "third_party/ktx_software"]
+	path = third_party/ktx_software
+	url = https://github.com/KhronosGroup/KTX-Software
+[submodule "third_party/pvr_sdk"]
+	path = third_party/pvr_sdk
+	url = https://github.com/powervr-graphics/Native_SDK
+[submodule "third_party/bcdec"]
+	path = third_party/bcdec
+	url = https://github.com/iOrange/bcdec.git
+[submodule "third_party/google_image_compression"]
+	path = third_party/google_image_compression
+	url = https://github.com/google/image-compression.git
+[submodule "third_party/etc2comp"]
+	path = third_party/etc2comp
+	url = https://github.com/google/etc2comp.git
+[submodule "third_party/detex"]
+	path = third_party/detex
+	url = https://github.com/hglm/detex.git
+[submodule "third_party/bc6h_enc"]
+	path = third_party/bc6h_enc
+	url = https://github.com/0xc0de/bc6h_enc.git
