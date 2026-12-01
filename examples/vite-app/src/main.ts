@@ -22,6 +22,7 @@ interface E2eResult {
   cases: E2eCaseSummary[];
   comparePsnrRgb?: number;
   cancelVerified?: boolean;
+  dynamicEvalBlocked?: boolean;
   durationMs: number;
   error?: string;
 }
@@ -50,6 +51,13 @@ async function runE2e(): Promise<void> {
   const startMs = performance.now();
   const outputEl = document.getElementById('result');
   const worker = new TextureCodecWorkerFacade({ maxWorkers: 2 });
+  const cspViolations: string[] = [];
+  const onCspViolation = (event: SecurityPolicyViolationEvent) => {
+    cspViolations.push(
+      `${event.violatedDirective}: ${event.blockedURI || event.sourceFile || 'inline'}`
+    );
+  };
+  window.addEventListener('securitypolicyviolation', onCspViolation);
 
   try {
     const registryContainers = Object.keys(CODEC_REGISTRY).length;
@@ -61,6 +69,7 @@ async function runE2e(): Promise<void> {
 
     const targets: Array<{ container: CodecContainer; options: Record<string, unknown>; minPsnr: number }> = [
       { container: 'astc', options: { blockX: 4, blockY: 4 }, minPsnr: 22 },
+      { container: 'basis', options: { format: 'UASTC' }, minPsnr: 22 },
       { container: 'dds', options: { format: 'BC7' }, minPsnr: 24 },
       { container: 'ktx', options: { format: 'ETC2_RGBA' }, minPsnr: 22 },
       { container: 'ktx2', options: { format: 'UASTC' }, minPsnr: 22 },
@@ -110,12 +119,28 @@ async function runE2e(): Promise<void> {
       throw new Error('AbortSignal did not reject with TextureCodecWorkerCanceledError');
     }
 
+    if (cspViolations.length > 0) {
+      throw new Error(`CSP violations detected: ${cspViolations.join('; ')}`);
+    }
+
+    let dynamicEvalBlocked: boolean | undefined;
+    if (new URLSearchParams(window.location.search).get('strictCsp') === '1') {
+      window.removeEventListener('securitypolicyviolation', onCspViolation);
+      try {
+        new Function('return 1');
+        dynamicEvalBlocked = false;
+      } catch {
+        dynamicEvalBlocked = true;
+      }
+    }
+
     const result: E2eResult = {
       ok: true,
       registryContainers,
       cases,
       comparePsnrRgb: Number(compared.metrics.psnrRgb.toFixed(2)),
       cancelVerified,
+      dynamicEvalBlocked,
       durationMs: Math.round(performance.now() - startMs),
     };
     window.__TCO_E2E_RESULT__ = result;
@@ -136,6 +161,7 @@ async function runE2e(): Promise<void> {
       outputEl.textContent = `FAIL: ${message}`;
     }
   } finally {
+    window.removeEventListener('securitypolicyviolation', onCspViolation);
     worker.dispose();
   }
 }

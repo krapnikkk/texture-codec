@@ -18,5 +18,5 @@ set_target_properties(
 set_property(
     TARGET basis_encoder.js
     APPEND_STRING
-    PROPERTY LINK_FLAGS " -s EXPORT_ES6=1 -s EXPORT_NAME=createBasisEncoderModule -s ENVIRONMENT=web,worker"
+    PROPERTY LINK_FLAGS " -s EXPORT_ES6=1 -s EXPORT_NAME=createBasisEncoderModule -s ENVIRONMENT=web,worker -s DYNAMIC_EXECUTION=0"
 )

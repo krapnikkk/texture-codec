@@ -89,6 +89,10 @@ for (const component of provenance.components) {
         !/node:fs|require\(['"]fs['"]\)|importScripts/.test(sourceText),
         `${artifact.path}: WASM JS wrapper must not require Node fs or importScripts`
       );
+      assert(
+        !/\bnew\s+Function\b|\bFunction\s*\(|\beval\s*\(/.test(sourceText),
+        `${artifact.path}: WASM JS wrapper must not invoke dynamic code execution (new Function / Function() / eval()) for strict CSP compatibility`
+      );
     }
   }
 }

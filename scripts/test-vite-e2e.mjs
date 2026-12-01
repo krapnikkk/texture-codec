@@ -266,7 +266,12 @@ function killProcessTree(child) {
   child.kill('SIGTERM');
 }
 
-async function runBrowserAgainstUrl(browserExecutable, url, label) {
+async function runBrowserAgainstUrl(
+  browserExecutable,
+  url,
+  label,
+  { verifyStrictCsp = false } = {}
+) {
   const tempProfile = await fs.mkdtemp(path.join(os.tmpdir(), `tco-vite-${label}-`));
   let stderr = '';
   let browser;
@@ -357,6 +362,9 @@ async function runBrowserAgainstUrl(browserExecutable, url, label) {
         `Vite ${label} reported runtime/console errors: exceptions=${JSON.stringify(exceptions)} consoleErrors=${JSON.stringify(consoleErrors)}`
       );
     }
+    if (verifyStrictCsp && e2eResult.dynamicEvalBlocked !== true) {
+      throw new Error(`Vite ${label} strict CSP check failed: new Function() was not blocked by CSP`);
+    }
     console.log(
       `[PASS] Vite ${label} browser Worker E2E (${e2eResult.cases.length} containers + compare + cancel in ${e2eResult.durationMs} ms)`
     );
@@ -394,6 +402,76 @@ async function runViteMode(browserExecutable, mode, args) {
   }
 }
 
+const STRICT_CSP_HEADER =
+  "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:";
+
+const STATIC_MIME_TYPES = new Map([
+  ['.html', 'text/html; charset=utf-8'],
+  ['.js', 'text/javascript; charset=utf-8'],
+  ['.mjs', 'text/javascript; charset=utf-8'],
+  ['.wasm', 'application/wasm'],
+  ['.css', 'text/css; charset=utf-8'],
+  ['.json', 'application/json; charset=utf-8'],
+  ['.map', 'application/json; charset=utf-8'],
+  ['.svg', 'image/svg+xml'],
+  ['.png', 'image/png'],
+]);
+
+async function runStrictCspDistMode(browserExecutable) {
+  const distDir = path.resolve(viteAppDir, 'dist');
+  const port = await getFreePort();
+  const origin = `http://127.0.0.1:${port}`;
+  const url = `${origin}/?strictCsp=1`;
+  let servedWasmCount = 0;
+  let servedWorkerScript = false;
+
+  const server = http.createServer(async (req, res) => {
+    try {
+      const requestUrl = new URL(req.url || '/', origin);
+      const relativePath = requestUrl.pathname === '/' ? 'index.html' : requestUrl.pathname.replace(/^\/+/, '');
+      const resolvedPath = path.resolve(distDir, relativePath);
+      if (resolvedPath !== distDir && !resolvedPath.startsWith(`${distDir}${path.sep}`)) {
+        res.writeHead(403, { 'Content-Security-Policy': STRICT_CSP_HEADER });
+        res.end('Forbidden');
+        return;
+      }
+      const data = await fs.readFile(resolvedPath);
+      const ext = path.extname(resolvedPath).toLowerCase();
+      if (ext === '.wasm') servedWasmCount += 1;
+      if (ext === '.js' && path.basename(resolvedPath).startsWith('worker-')) {
+        servedWorkerScript = true;
+      }
+      res.writeHead(200, {
+        'Content-Type': STATIC_MIME_TYPES.get(ext) || 'application/octet-stream',
+        'Content-Security-Policy': STRICT_CSP_HEADER,
+      });
+      res.end(data);
+    } catch {
+      res.writeHead(404, { 'Content-Security-Policy': STRICT_CSP_HEADER });
+      res.end('Not Found');
+    }
+  });
+
+  await new Promise((resolve, reject) => {
+    server.once('error', reject);
+    server.listen(port, '127.0.0.1', resolve);
+  });
+
+  try {
+    await runBrowserAgainstUrl(browserExecutable, url, 'strict-csp', { verifyStrictCsp: true });
+    if (servedWasmCount < 5 || !servedWorkerScript) {
+      throw new Error(
+        `Expected strict-CSP E2E to serve worker script and >=5 .wasm binaries (worker=${servedWorkerScript}, wasm=${servedWasmCount})`
+      );
+    }
+    console.log(
+      `[PASS] Strict CSP verified (${STRICT_CSP_HEADER}; worker + ${servedWasmCount} .wasm binaries instantiated, new Function blocked)`
+    );
+  } finally {
+    await new Promise((resolve) => server.close(resolve));
+  }
+}
+
 async function main() {
   // 1. Real Vite production build check
   console.log('Running Vite production build (examples/vite-app)...');
@@ -414,14 +492,15 @@ async function main() {
   }
   console.log(`[PASS] Vite production build emitted ${wasmFiles.length} .wasm assets and ${jsFiles.length} .js chunks`);
 
-  // 2. Real Headless Chrome/Edge E2E against BOTH `vite dev` AND `vite preview` (built bundle)
+  // 2. Real Headless Chrome/Edge E2E against `vite dev`, `vite preview`, AND strict-CSP static server
   const browserExecutable = await findBrowserExecutable();
   console.log(`Using browser: ${browserExecutable}`);
 
   await runViteMode(browserExecutable, 'dev', []);
   await runViteMode(browserExecutable, 'preview', ['preview']);
+  await runStrictCspDistMode(browserExecutable);
 
-  console.log('\nVite build + Dev/Preview Module Worker browser E2E PASSED.');
+  console.log('\nVite build + Dev/Preview/Strict-CSP Module Worker browser E2E PASSED.');
 }
 
 main().catch((error) => {

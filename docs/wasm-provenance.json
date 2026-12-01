@@ -17,9 +17,9 @@
       "licenseFile": "third_party/astc_encoder/LICENSE.txt",
       "buildRecipe": "scripts/wasm/native/astc/CMakeLists.txt",
       "localAdapterSource": "scripts/wasm/native/astc/astcenc_wasm.cpp",
-      "buildFlags": ["Release", "ASTCENC_ISA_NONE=ON", "ASTCENC_PRF_HDR", "ASTCENC_TYPE_F32", "EXPORT_ES6=1", "ENVIRONMENT=web,worker", "ALLOW_MEMORY_GROWTH=1"],
+      "buildFlags": ["Release", "ASTCENC_ISA_NONE=ON", "ASTCENC_PRF_HDR", "ASTCENC_TYPE_F32", "EXPORT_ES6=1", "ENVIRONMENT=web,worker", "ALLOW_MEMORY_GROWTH=1", "DYNAMIC_EXECUTION=0"],
       "artifacts": [
-        { "path": "wasm/astc/astcenc.js", "bytes": 34264, "sha256": "5e2b9b4a09bd1674a4bad6d4c22201a24633a1bdb9568bd25ce0c3fe10e62bf1" },
+        { "path": "wasm/astc/astcenc.js", "bytes": 32649, "sha256": "494d1888d011f92649f977ae6ab0bed88208ff5dace00e10395460ada619fdf8" },
         { "path": "wasm/astc/astcenc.wasm", "bytes": 221586, "sha256": "4434fbe4e0e2adfb68a1d52d0c382857d273169e616b763ef7c6648bf679c81f" }
       ]
     },
@@ -32,11 +32,11 @@
       "licenseFile": "third_party/basis_universal/LICENSE",
       "noticeFile": "third_party/basis_universal/NOTICE",
       "buildRecipe": "scripts/wasm/native/basis-encoder/CMakeLists.txt",
-      "buildFlags": ["Release", "encoder", "transcoder", "EXPORT_ES6=1", "ENVIRONMENT=web,worker", "WebAssembly"],
+      "buildFlags": ["Release", "encoder", "transcoder", "EXPORT_ES6=1", "ENVIRONMENT=web,worker", "DYNAMIC_EXECUTION=0", "WebAssembly"],
       "artifacts": [
-        { "path": "wasm/basis/encoder/basis_encoder.js", "bytes": 103331, "sha256": "ef27403996bd930939ad0cd5d8b84e25dd97481c59e8e344b8b960345af3a476" },
+        { "path": "wasm/basis/encoder/basis_encoder.js", "bytes": 101716, "sha256": "f2310991c6e0b71f4198a04375c6a9685f720d0181da5095f0ded39ee0af5b3b" },
         { "path": "wasm/basis/encoder/basis_encoder.wasm", "bytes": 3278044, "sha256": "8663f711875e8e78d24738e69223956605306aee50be2767aa462a77729af8f9" },
-        { "path": "wasm/basis/transcoder/basis_transcoder.js", "bytes": 50027, "sha256": "8aaed17ded5911d572ca89acdc7f9dba195cfc7c67be59c15978d7c20d5f1827" },
+        { "path": "wasm/basis/transcoder/basis_transcoder.js", "bytes": 48412, "sha256": "09068d36f67efe1bfa73a3713b6bdf08b957c1e870f2ea40cf3e423bb1ee629e" },
         { "path": "wasm/basis/transcoder/basis_transcoder.wasm", "bytes": 1056989, "sha256": "ea207af5ce024369057431996a8d1de03548fe8afdf5f52c6f29a3dfce39dc73" }
       ]
     },
@@ -144,10 +144,10 @@
       "licenseFile": "third_party/ktx_software/LICENSE.md",
       "noticeFile": "third_party/ktx_software/NOTICE.md",
       "buildRecipe": "scripts/wasm/native/ktx2/CMakeLists.txt",
-      "buildFlags": ["Release", "LIBKTX_FEATURE_ETC_UNPACK=OFF", "KTX_FEATURE_TESTS=OFF", "KTX_FEATURE_TOOLS=OFF", "EXPORT_ES6=1", "ENVIRONMENT=web,worker", "target=ktx_js"],
+      "buildFlags": ["Release", "LIBKTX_FEATURE_ETC_UNPACK=OFF", "KTX_FEATURE_TESTS=OFF", "KTX_FEATURE_TOOLS=OFF", "EXPORT_ES6=1", "ENVIRONMENT=web,worker", "DYNAMIC_EXECUTION=0", "target=ktx_js"],
       "artifacts": [
-        { "path": "wasm/ktx2/libktx.js", "bytes": 185868, "sha256": "08e2877c529d3acb263c1cee863a1858decf85c1dd3e048ec99a66f7e2d93a68" },
-        { "path": "wasm/ktx2/libktx.wasm", "bytes": 2490841, "sha256": "238807720e7224be6aa6aabaa0b681adaaaf7a6e8c56880017968772e1e12591" }
+        { "path": "wasm/ktx2/libktx.js", "bytes": 184253, "sha256": "fb2d6c13871e633247accb4594f28ef75cd577bc856c68d3258eecc6a5915ec8" },
+        { "path": "wasm/ktx2/libktx.wasm", "bytes": 2490841, "sha256": "b8d63c8099c7c9fb49c55245d4e2de404f83e9a03cac1b019d06c09b8ae57fb4" }
       ]
     },
     {
@@ -192,9 +192,9 @@
       "buildRecipe": "scripts/wasm/build-all.mjs",
       "localAdapterSource": "scripts/wasm/native/pvrtc/bindings.cpp",
       "patches": ["scripts/wasm/patches/pvrtc_compressor/0001-include-bitmap.patch"],
-      "buildFlags": ["em++", "-O3", "-flto", "EXPORT_ES6=1", "ENVIRONMENT=web,worker", "ALLOW_MEMORY_GROWTH=1"],
+      "buildFlags": ["em++", "-O3", "-flto", "EXPORT_ES6=1", "ENVIRONMENT=web,worker", "ALLOW_MEMORY_GROWTH=1", "DYNAMIC_EXECUTION=0"],
       "artifacts": [
-        { "path": "wasm/pvrtc/pvrtc.js", "bytes": 30312, "sha256": "b9e75c43271e28651e0fb7ea1c160866d82dbd770f68d9871554c9fccbbd0926" },
+        { "path": "wasm/pvrtc/pvrtc.js", "bytes": 28697, "sha256": "901eff2dac90d092074e078058a12cb9e746854b01f3b92b7dc40ca245124d1c" },
         { "path": "wasm/pvrtc/pvrtc.wasm", "bytes": 33972, "sha256": "b374171f66e5366ce2d57d465757194d9f703719f361f88b8687094f8d4fd9e8" }
       ]
     }

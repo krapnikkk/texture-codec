@@ -5,7 +5,6 @@
 
 #include <emscripten/bind.h>
 #include <emscripten/val.h>
-#include <emscripten/em_asm.h>
 #include <string>
 #include <cstring>
 #include <memory>

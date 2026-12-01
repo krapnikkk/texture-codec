@@ -525,6 +525,7 @@ if (shouldBuild('pvrtc')) {
       '-sEXPORT_NAME=createPVRTCModule',
       '-sENVIRONMENT=web,worker',
       '--bind',
+      '-sDYNAMIC_EXECUTION=0',
       '-o',
       'pvrtc.js',
     ],

@@ -35,6 +35,7 @@ target_include_directories(ktx_js PRIVATE
 target_link_options(ktx_js PRIVATE
     --pre-js "${KTX_SOURCE_DIR}/interface/js_binding/class_compat.js"
     --bind
+    "SHELL:-s DYNAMIC_EXECUTION=0"
     "SHELL:-s ALLOW_MEMORY_GROWTH=1"
     "SHELL:-s MODULARIZE=1"
     "SHELL:-s EXPORT_ES6=1"

@@ -69,6 +69,7 @@ const image = { width: 16, height: 16, data };
 
 for (const [container, options] of [
   ['astc', { blockX: 4, blockY: 4 }],
+  ['basis', { format: 'UASTC' }],
   ['dds', { format: 'BC7' }],
   ['ktx', { format: 'ETC2_RGBA' }],
   ['ktx2', { format: 'UASTC' }],
