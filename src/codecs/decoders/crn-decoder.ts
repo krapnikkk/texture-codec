@@ -1,4 +1,7 @@
-import { decompressByFormat } from '../codecs/codec-service';
+import { decompressWithDecompressor } from '../codecs/decompress-helper';
+import { BCNDecompressor } from '../decompressors/bcn-decompressor';
+
+const bcnDecompressor = /*#__PURE__*/ new BCNDecompressor();
 import { BaseDecoder } from '../../core/index';
 import type { DecodeResult } from '../../core/index';
 import type { TextureAsset, TextureLayer } from '../../core/index';
@@ -122,7 +125,7 @@ export class CRNDecoder extends BaseDecoder {
         const dxtData = new Uint8Array(dxtSize);
         dxtData.set(module.HEAPU8.subarray(dxtPtr, dxtPtr + dxtSize));
 
-        const decompressed = await decompressByFormat(dxtData, {
+        const decompressed = await decompressWithDecompressor(bcnDecompressor, dxtData, {
           format: bcnFormat,
           width,
           height,
@@ -234,7 +237,7 @@ export class CRNDecoder extends BaseDecoder {
             const faceStart = dxtPtr + face * faceByteLength;
             const dxtData = new Uint8Array(faceByteLength);
             dxtData.set(module.HEAPU8.subarray(faceStart, faceStart + faceByteLength));
-            const decompressed = await decompressByFormat(dxtData, {
+            const decompressed = await decompressWithDecompressor(bcnDecompressor, dxtData, {
               format: bcnFormat,
               width: mipWidth,
               height: mipHeight,

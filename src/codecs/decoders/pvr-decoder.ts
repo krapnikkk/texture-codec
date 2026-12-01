@@ -16,13 +16,13 @@ import {
   PVR_RANGE_CERTIFIED_FORMATS,
   PVRTC_DECODE_FORMATS,
 } from '../../core/index';
-import { decompressByFormat } from '../codecs/codec-service';
+import { decompressByFormat } from '../codecs/decompress-service';
 import { getTextureFormatDescriptor } from '../../core/index';
 import {
   convertPVRAstcHdrLevelToRGBA8,
   decodePVRAstcHdrSubresources,
   type PVRAstcHdrDecodedLevel,
-} from '../codecs/pvr-astc-hdr-codec';
+} from '../codecs/pvr-astc-hdr-decode';
 import {
   convertPVRBC6HLevelToRGBA8,
   decodePVRBC6HSfloatSubresources,
@@ -43,13 +43,13 @@ import {
   decodePVRSignedBCNSubresources,
   type PVRSignedBCNDecodedLevel,
   type PVRSignedBCNFormat,
-} from '../codecs/pvr-signed-bcn-codec';
+} from '../codecs/pvr-signed-bcn-decode';
 import {
   convertPVRSignedEACLevelToRGBA8,
   decodePVRSignedEACSubresources,
   type PVRSignedEACDecodedLevel,
   type PVRSignedEACFormat,
-} from '../codecs/pvr-signed-eac-codec';
+} from '../codecs/pvr-signed-eac-decode';
 import {
   assertPVRRawFormatSupported,
   convertPVRRawLevelToRGBA8,

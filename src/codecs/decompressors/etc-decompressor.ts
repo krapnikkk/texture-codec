@@ -125,4 +125,4 @@ export class ETCDecompressor implements IDecompressor {
   }
 }
 
-export default new ETCDecompressor();
+export default /*#__PURE__*/ new ETCDecompressor();

@@ -145,4 +145,4 @@ export class BCNDecompressor implements IDecompressor {
 }
 
 // 默认导出实例（用于注册表自动注册）
-export default new BCNDecompressor();
+export default /*#__PURE__*/ new BCNDecompressor();

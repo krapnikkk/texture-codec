@@ -5,7 +5,7 @@
 import { BaseDecoder } from '../../core/index';
 import type { DecodeResult } from '../../core/index';
 import type { TextureAsset, TextureDimension, TextureLayer } from '../../core/index';
-import { decompressByFormat } from '../codecs/codec-service';
+import { decompressByFormat } from '../codecs/decompress-service';
 import {
   TEXTURE_FORMAT_DESCRIPTORS,
   getTextureFormatDescriptor,

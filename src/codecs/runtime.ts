@@ -1,8 +1,12 @@
 export {
   configureWasmRuntime,
   getWasmRuntimeConfig,
+  registerBundledWasmLoaders,
+  registerDefaultFileWasmBinaryLoader,
   resetWasmRuntime,
   toSerializableWasmRuntimeConfig,
+  type BundledWasmModuleEntry,
+  type BundledWasmModuleLoader,
   type SerializableWasmRuntimeConfig,
   type WasmModuleId,
   type WasmRuntimeConfig,

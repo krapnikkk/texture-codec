@@ -13,7 +13,10 @@ import {
   type DDSHeader,
   type DDSHeaderDXT10,
 } from '../../core/index';
-import { decompressByFormat } from '../codecs/codec-service';
+import { decompressWithDecompressor } from '../codecs/decompress-helper';
+import { BCNDecompressor } from '../decompressors/bcn-decompressor';
+
+const bcnDecompressor = /*#__PURE__*/ new BCNDecompressor();
 import { checkedAdd, checkedCeilDiv, checkedMultiply } from '../../core/index';
 import type {
   TextureAsset,
@@ -105,11 +108,15 @@ export class DDSDecoder extends BaseDecoder {
     }
     const baseSize = DDSProtocol.calculateCompressedSize(header.width, header.height, bcnFormat, 1);
 
-    const decompressionResult = await decompressByFormat(compressedData.subarray(0, baseSize), {
-      format: bcnFormat,
-      width: header.width,
-      height: header.height,
-    });
+    const decompressionResult = await decompressWithDecompressor(
+      bcnDecompressor,
+      compressedData.subarray(0, baseSize),
+      {
+        format: bcnFormat,
+        width: header.width,
+        height: header.height,
+      }
+    );
 
     return {
       width: header.width,
@@ -195,7 +202,7 @@ export class DDSDecoder extends BaseDecoder {
           const rgba = isAtc
             ? this.decodeATC(payload, width, height, header.pixelFormat.fourCC)
             : (
-                await decompressByFormat(payload, {
+                await decompressWithDecompressor(bcnDecompressor, payload, {
                   format: bcnFormat!,
                   width,
                   height,

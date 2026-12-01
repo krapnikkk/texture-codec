@@ -6,7 +6,10 @@
 import { BaseDecoder } from '../../core/index';
 import type { DecodeResult } from '../../core/index';
 import { PKMProtocol } from '../../core/index';
-import { decompressByFormat } from '../codecs/codec-service';
+import { decompressWithDecompressor } from '../codecs/decompress-helper';
+import { ETCDecompressor } from '../decompressors/etc-decompressor';
+
+const etcDecompressor = /*#__PURE__*/ new ETCDecompressor();
 
 export class PKMDecoder extends BaseDecoder {
   getFormatName(): string {
@@ -47,11 +50,15 @@ export class PKMDecoder extends BaseDecoder {
     // Map PKM format code to ETC format string
     const etcFormat = this.mapPKMFormatToETC(header.format);
 
-    const decompressionResult = await decompressByFormat(compressedData, {
-      format: etcFormat,
-      width: header.extendedWidth,
-      height: header.extendedHeight,
-    });
+    const decompressionResult = await decompressWithDecompressor(
+      etcDecompressor,
+      compressedData,
+      {
+        format: etcFormat,
+        width: header.extendedWidth,
+        height: header.extendedHeight,
+      }
+    );
 
     // Crop to original dimensions if needed
     const croppedData = this.cropTexture(

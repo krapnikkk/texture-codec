@@ -363,4 +363,4 @@ export class RAWDecompressor implements IDecompressor {
 }
 
 // 默认导出实例（用于注册表自动注册）
-export default new RAWDecompressor();
+export default /*#__PURE__*/ new RAWDecompressor();

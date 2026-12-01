@@ -4,11 +4,10 @@ import { TextureCodecError, getTextureCodecErrorCode } from '../../core/index';
 import type {
   CompressOptions,
   CompressionResult,
-  DecompressOptions,
-  DecompressionResult,
 } from '../../core/index';
 import type { ImageData } from '../../core/index';
-import { assertTextureDimensions, assertTextureFileSize } from '../../core/index';
+import { assertTextureDimensions } from '../../core/index';
+export { decompressByFormat } from './decompress-service';
 import {
   getASTCModule,
   getBCDECModule,
@@ -111,35 +110,6 @@ export async function compressByFormat(
       {
         code: getTextureCodecErrorCode(error) ?? 'ENCODE_FAILED',
         stage: 'compress',
-        cause: error,
-      }
-    );
-  }
-}
-
-export async function decompressByFormat(
-  compressedData: Uint8Array,
-  options: DecompressOptions
-): Promise<DecompressionResult> {
-  ensureDefaultDecompressorsRegistered();
-  const decompressor = DecompressorRegistry.getByFormat(options.format);
-  if (!decompressor) {
-    throw new TextureCodecError(
-      `[CodecService] decompress failed: no decompressor for format=${options.format}`,
-      { code: 'UNSUPPORTED_FORMAT', stage: 'decompress' }
-    );
-  }
-
-  try {
-    assertTextureFileSize(compressedData, 'Compressed texture payload');
-    assertTextureDimensions(options.width, options.height, 1, 4, 'Decompression output');
-    return await decompressor.decompress(compressedData, options);
-  } catch (error) {
-    throw new TextureCodecError(
-      `[CodecService] decompress failed (${options.format}): ${toErrorMessage(error)}`,
-      {
-        code: getTextureCodecErrorCode(error) ?? 'DECODE_FAILED',
-        stage: 'decompress',
         cause: error,
       }
     );

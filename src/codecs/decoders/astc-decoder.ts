@@ -7,7 +7,10 @@ import { BaseDecoder } from '../../core/index';
 import type { DecodeResult } from '../../core/index';
 import { ASTCProtocol } from '../../core/index';
 import type { ASTCHeader } from '../../core/index';
-import { decompressByFormat } from '../codecs/codec-service';
+import { decompressWithDecompressor } from '../codecs/decompress-helper';
+import { ASTCDecompressor } from '../decompressors/astc-decompressor';
+
+const astcDecompressor = /*#__PURE__*/ new ASTCDecompressor();
 
 /**
  * ASTC Decoder
@@ -73,11 +76,15 @@ export class ASTCDecoder extends BaseDecoder {
       );
     }
 
-    const decompressionResult = await decompressByFormat(compressedData, {
-      format: blockSize,
-      width: header.width,
-      height: header.height,
-    });
+    const decompressionResult = await decompressWithDecompressor(
+      astcDecompressor,
+      compressedData,
+      {
+        format: blockSize,
+        width: header.width,
+        height: header.height,
+      }
+    );
 
     return {
       width: header.width,

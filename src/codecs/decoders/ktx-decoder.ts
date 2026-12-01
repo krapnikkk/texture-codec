@@ -6,7 +6,7 @@
 
 import { BaseDecoder } from '../../core/index';
 import type { DecodeResult } from '../../core/index';
-import { decompressByFormat } from '../codecs/codec-service';
+import { decompressByFormat } from '../codecs/decompress-service';
 import { KTXProtocol } from '../../core/index';
 import { getKTXModule } from '../wasm/codec-runtime';
 import type { TextureAsset, TextureDimension, TextureLayer } from '../../core/index';

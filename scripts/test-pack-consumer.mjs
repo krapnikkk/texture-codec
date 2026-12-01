@@ -51,6 +51,10 @@ try {
 import { CODEC_REGISTRY, sniffTextureContainer } from 'texture-codec/core';
 import { createTextureCodecFacade, textureCodecFacade } from 'texture-codec';
 import { createAstcCodec } from 'texture-codec/codecs/astc';
+import { textureDecodeFacade } from 'texture-codec/decoders';
+import { TextureDecodeFacade } from 'texture-codec/decoders/facade';
+import { createAstcDecoder } from 'texture-codec/decoders/astc';
+import { decompressEtc } from 'texture-codec/decompressors/etc';
 import createASTCDecoderModule, { wasmUrl as astcDecoderWasmUrl } from 'texture-codec/wasm/astc-decoder';
 import createBCDECModule, { wasmUrl as bcdecWasmUrl } from 'texture-codec/wasm/bcdec';
 import createCrunchDecoderModule, { wasmUrl as crunchDecoderWasmUrl } from 'texture-codec/wasm/crunch-decoder';
@@ -98,7 +102,13 @@ for (const [container, options] of [
 const minimal = createTextureCodecFacade({ codecs: [createAstcCodec()] });
 const astcOnly = await minimal.encode('astc', image, { blockX: 4, blockY: 4 });
 assert.equal(sniffTextureContainer(astcOnly.data), 'astc');
-console.log('[PACK PASS] tree-shakeable texture-codec/codecs/astc');
+const decodeOnly = new TextureDecodeFacade({ decoders: [createAstcDecoder()] });
+const decodedAstcOnly = await decodeOnly.decodeAuto(astcOnly.data);
+assert.equal(decodedAstcOnly.width, 16);
+assert.equal(decodedAstcOnly.height, 16);
+assert.equal(typeof decompressEtc, 'function');
+assert.equal(textureDecodeFacade.getRegisteredContainers().length, 8);
+console.log('[PACK PASS] tree-shakeable texture-codec/codecs/astc + decoders/* + decompressors/*');
 `;
   fs.writeFileSync(path.join(consumerDir, 'smoke.mjs'), consumerScript, 'utf8');
 

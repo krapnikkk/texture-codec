@@ -15,6 +15,13 @@ import {
   textureCodecFacade,
 } from 'texture-codec';
 import { createAstcCodec } from 'texture-codec/codecs/astc';
+import { createTextureDecodeFacade, textureDecodeFacade } from 'texture-codec/decoders';
+import { TextureDecodeFacade } from 'texture-codec/decoders/facade';
+import { ASTCDecoder, createAstcDecoder } from 'texture-codec/decoders/astc';
+import { createPkmDecoder } from 'texture-codec/decoders/pkm';
+import { decompressAstc } from 'texture-codec/decompressors/astc';
+import { decompressBcn } from 'texture-codec/decompressors/bcn';
+import { decompressEtc } from 'texture-codec/decompressors/etc';
 import createASTCDecoderModule, { wasmUrl as astcDecoderWasmUrl } from 'texture-codec/wasm/astc-decoder';
 import createBCDECModule, { wasmUrl as bcdecWasmUrl } from 'texture-codec/wasm/bcdec';
 import createCrunchDecoderModule, { wasmUrl as crunchDecoderWasmUrl } from 'texture-codec/wasm/crunch-decoder';
@@ -444,6 +451,49 @@ async function main() {
   }
 
   console.log('[PASS] decode-only WASM subpaths + 4096x4096 ALLOW_MEMORY_GROWTH=1 verified');
+
+  // 9. P1 tree-shakeable decode-only container & block decompressor subpaths
+  {
+    const astcSample = await textureCodecFacade.encode('astc', image, { blockX: 4, blockY: 4 });
+    const pkmSample = await textureCodecFacade.encode('pkm', image, { format: 'ETC2_RGBA' });
+
+    const singleDecodeFacade = new TextureDecodeFacade({
+      decoders: [createAstcDecoder(), createPkmDecoder()],
+    });
+    assert.deepEqual(singleDecodeFacade.getRegisteredContainers().sort(), ['astc', 'pkm']);
+    assert.equal(singleDecodeFacade.detectContainer(astcSample.data), 'astc');
+    assert.equal(singleDecodeFacade.detectContainer(pkmSample.data), 'pkm');
+
+    const previewAstc = await singleDecodeFacade.decodeAuto(astcSample.data);
+    assert.equal(previewAstc.width, image.width);
+    assert.equal(previewAstc.height, image.height);
+    const previewPkm = await singleDecodeFacade.decodePreview('pkm', pkmSample.data);
+    assert.equal(previewPkm.width, image.width);
+    assert.equal(previewPkm.height, image.height);
+
+    const directAstc = await new ASTCDecoder().decode(astcSample.data);
+    assert.equal(directAstc.data.byteLength, image.width * image.height * 4);
+
+    const allDecodeFacade = createTextureDecodeFacade();
+    assert.equal(allDecodeFacade.getRegisteredContainers().length, 8);
+    const autoDecoded = await textureDecodeFacade.decodeAuto(pkmSample.data);
+    assert.equal(autoDecoded.width, image.width);
+
+    const [astcBlock, etcBlock, bc7Block] = await Promise.all([
+      compressByFormat(image, { format: '4x4' }),
+      compressByFormat(image, { format: 'ETC2_RGBA' }),
+      compressByFormat(image, { format: 'BC7' }),
+    ]);
+    const [dAstc, dEtc, dBc7] = await Promise.all([
+      decompressAstc(astcBlock.data, { format: '4x4', width: image.width, height: image.height }),
+      decompressEtc(etcBlock.data, { format: 'ETC2_RGBA', width: image.width, height: image.height }),
+      decompressBcn(bc7Block.data, { format: 'BC7', width: image.width, height: image.height }),
+    ]);
+    assert.equal(dAstc.data.byteLength, image.width * image.height * 4);
+    assert.equal(dEtc.data.byteLength, image.width * image.height * 4);
+    assert.equal(dBc7.data.byteLength, image.width * image.height * 4);
+    console.log('[PASS] P1 decode-only subpaths (decoders/*, decompressors/*, TextureDecodeFacade)');
+  }
 
   console.log(`\nNode ESM zero-config verification PASSED in ${Date.now() - startMs} ms.`);
 }

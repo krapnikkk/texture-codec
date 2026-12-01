@@ -39,6 +39,8 @@
     "./dist/index.browser.js",
     "./dist/codecs.node.js",
     "./dist/codecs.browser.js",
+    "./dist/decoders.node.js",
+    "./dist/decoders.browser.js",
     "./dist/worker.js",
     "./dist/worker-cdn.js"
   ],
@@ -148,6 +150,88 @@
       "types": "./dist/containers/pvr.d.ts",
       "import": "./dist/containers/pvr.js"
     },
+    "./decoders": {
+      "node": {
+        "types": "./dist/decoders.node.d.ts",
+        "import": "./dist/decoders.node.js"
+      },
+      "default": {
+        "types": "./dist/decoders.browser.d.ts",
+        "import": "./dist/decoders.browser.js"
+      }
+    },
+    "./decoders/node": {
+      "types": "./dist/decoders.node.d.ts",
+      "import": "./dist/decoders.node.js"
+    },
+    "./decoders/browser": {
+      "types": "./dist/decoders.browser.d.ts",
+      "import": "./dist/decoders.browser.js"
+    },
+    "./decoders/cdn": {
+      "types": "./dist/decoders.cdn.d.ts",
+      "import": "./dist/decoders.cdn.js"
+    },
+    "./decoders/facade": {
+      "types": "./dist/decoders/facade.d.ts",
+      "import": "./dist/decoders/facade.js"
+    },
+    "./decoders/astc": {
+      "types": "./dist/decoders/astc.d.ts",
+      "import": "./dist/decoders/astc.js"
+    },
+    "./decoders/basis": {
+      "types": "./dist/decoders/basis.d.ts",
+      "import": "./dist/decoders/basis.js"
+    },
+    "./decoders/crn": {
+      "types": "./dist/decoders/crn.d.ts",
+      "import": "./dist/decoders/crn.js"
+    },
+    "./decoders/dds": {
+      "types": "./dist/decoders/dds.d.ts",
+      "import": "./dist/decoders/dds.js"
+    },
+    "./decoders/ktx": {
+      "types": "./dist/decoders/ktx.d.ts",
+      "import": "./dist/decoders/ktx.js"
+    },
+    "./decoders/ktx2": {
+      "types": "./dist/decoders/ktx2.d.ts",
+      "import": "./dist/decoders/ktx2.js"
+    },
+    "./decoders/pkm": {
+      "types": "./dist/decoders/pkm.d.ts",
+      "import": "./dist/decoders/pkm.js"
+    },
+    "./decoders/pvr": {
+      "types": "./dist/decoders/pvr.d.ts",
+      "import": "./dist/decoders/pvr.js"
+    },
+    "./decompressors": {
+      "types": "./dist/decompressors.d.ts",
+      "import": "./dist/decompressors.js"
+    },
+    "./decompressors/astc": {
+      "types": "./dist/decompressors/astc.d.ts",
+      "import": "./dist/decompressors/astc.js"
+    },
+    "./decompressors/bcn": {
+      "types": "./dist/decompressors/bcn.d.ts",
+      "import": "./dist/decompressors/bcn.js"
+    },
+    "./decompressors/etc": {
+      "types": "./dist/decompressors/etc.d.ts",
+      "import": "./dist/decompressors/etc.js"
+    },
+    "./decompressors/pvrtc": {
+      "types": "./dist/decompressors/pvrtc.d.ts",
+      "import": "./dist/decompressors/pvrtc.js"
+    },
+    "./decompressors/raw": {
+      "types": "./dist/decompressors/raw.d.ts",
+      "import": "./dist/decompressors/raw.js"
+    },
     "./worker": {
       "types": "./dist/worker-facade.d.ts",
       "import": "./dist/worker-facade.js"
@@ -232,6 +316,7 @@
     "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.wasm.json --noEmit",
     "lint:pkg": "node scripts/check-packages.mjs",
     "test:node": "node examples/node-esm/verify.mjs",
+    "test:treeshake": "node scripts/verify-decode-treeshake.mjs",
     "test:vite": "node scripts/test-vite-e2e.mjs",
     "test:pack": "node scripts/test-pack-consumer.mjs",
     "wasm:build": "node scripts/wasm/build-all.mjs",

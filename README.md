@@ -19,6 +19,8 @@ pnpm add texture-codec
 | `texture-codec/core` (also `/protocols`, `/capabilities`, `/doctor`, `/archive`, `/errors`) | Pure TS container protocols (`ASTC`, `Basis`, `DDS`, `KTX`, `PKM`, `PVR`), `CODEC_REGISTRY`, Texture Doctor, ZIP builder, HDR tone mapper, `TextureCodecError` | **No (0 WASM, 0 DOM)** |
 | `texture-codec/codecs` / `/codecs/{astc,basis,crn,dds,ktx,ktx2,pkm,pvr}` | Tree-shakeable single-container plugins + `createTextureCodecFacade` | Only imported codecs |
 | `texture-codec/codecs/cdn` | External CDN / self-hosted WASM facade (zero `.wasm` bundled into app build) | **No** |
+| `texture-codec/decoders` / `/decoders/cdn` / `/decoders/{facade,astc,basis,crn,dds,ktx,ktx2,pkm,pvr}` | Decode-only container subpaths & `TextureDecodeFacade` (zero `*Encoder`, zero `CompressorRegistry`, zero encoder WASMs) | Decode-only WASMs (`cdn` & per-format: **No**) |
+| `texture-codec/decompressors` / `/decompressors/{astc,bcn,etc,pvrtc,raw}` | Pure block-level decompressors routed to lightweight `*-decoder` / `bcdec` WASMs without `_malloc`/`_free` glue | **No** (configure via `runtime` or `/decoders`) |
 | `texture-codec/worker` | Zero-config Web Module Worker pool (`TextureCodecWorkerFacade`) for Vite | Lazy per-codec |
 | `texture-codec/worker/pool` & `/worker/worker-cdn` | Custom-worker pool (`TextureCodecWorkerPool`, `attachTextureCodecWorker`) for Next.js / CDN with zero duplicate `.wasm` emission | **No** |
 | `texture-codec/wasm` & `/wasm/{astc-decoder,etc-decoder,crunch-decoder,bcdec,astc,etc,bcn,ktx2,...}` | Typed pure-ES6 Emscripten factories (including lightweight decode-only modules with ≤ 4 MB initial linear memory), `wasmUrl`, `provenance.json`, `sbom.cdx.json` | Direct WASM assets |
@@ -119,9 +121,31 @@ const pool = new TextureCodecWorkerPool({
 });
 ```
 
-### 4. Tree-Shakeable Single-Container Usage
+### 4. Tree-Shakeable Single-Container & Decode-Only Usage
 
 ```ts
+// Decode-only all-container viewer (excludes all 7 encoder WASMs & all *Encoder code)
+import { textureDecodeFacade } from 'texture-codec/decoders';
+
+const preview = await textureDecodeFacade.decodeAuto(fileBytes);
+```
+
+```ts
+// Single-format decode-only bundle (e.g. ASTC only: emits only 42 KB astc-decoder.wasm)
+import { registerBundledWasmLoaders } from 'texture-codec/codecs/runtime';
+import { TextureDecodeFacade } from 'texture-codec/decoders/facade';
+import { createAstcDecoder } from 'texture-codec/decoders/astc';
+
+registerBundledWasmLoaders({
+  'astc-decoder': () => import('texture-codec/wasm/astc-decoder'),
+});
+
+const astcViewer = new TextureDecodeFacade({ decoders: [createAstcDecoder()] });
+const decoded = await astcViewer.decodePreview('astc', astcBytes);
+```
+
+```ts
+// Full encode + decode single-container plugin (lazy-loadable on export dialog)
 import { createTextureCodecFacade } from 'texture-codec/codecs';
 import { createAstcCodec } from 'texture-codec/codecs/astc';
 

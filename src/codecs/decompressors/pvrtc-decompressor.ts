@@ -121,4 +121,4 @@ export class PVRTCDecompressor implements IDecompressor {
 }
 
 // 默认导出实例（用于注册表自动注册）
-export default new PVRTCDecompressor();
+export default /*#__PURE__*/ new PVRTCDecompressor();
