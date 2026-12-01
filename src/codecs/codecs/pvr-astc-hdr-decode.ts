@@ -1,5 +1,6 @@
 import { assertWasmAllocation, getASTCDecoderModule } from '../wasm/codec-runtime';
 import {
+  ASTCProtocol,
   assertAllocationByteLength,
   checkedCeilDiv,
   checkedMultiply,
@@ -11,32 +12,78 @@ export interface PVRAstcHdrDecodedLevel {
   data: Float32Array;
 }
 
-const ASTC_BLOCK_WIDTH = 4;
-const ASTC_BLOCK_HEIGHT = 4;
+export interface PVRAstcHdrDecodeOptions {
+  blockWidth?: number;
+  blockHeight?: number;
+  blockDepth?: number;
+  depth?: number;
+}
+
+const DEFAULT_ASTC_BLOCK_WIDTH = 4;
+const DEFAULT_ASTC_BLOCK_HEIGHT = 4;
+const DEFAULT_ASTC_BLOCK_DEPTH = 1;
 const ASTC_BLOCK_BYTES = 16;
+
+function formatBlockLabel(blockWidth: number, blockHeight: number, blockDepth: number): string {
+  return blockDepth > 1
+    ? `${blockWidth}x${blockHeight}x${blockDepth}`
+    : `${blockWidth}x${blockHeight}`;
+}
 
 export async function decodePVRAstcHdrSubresources(
   payloads: readonly Uint8Array[],
   width: number,
-  height: number
+  height: number,
+  options: PVRAstcHdrDecodeOptions = {}
 ): Promise<PVRAstcHdrDecodedLevel> {
-  if (payloads.length !== 1) {
+  const blockWidth = options.blockWidth ?? DEFAULT_ASTC_BLOCK_WIDTH;
+  const blockHeight = options.blockHeight ?? DEFAULT_ASTC_BLOCK_HEIGHT;
+  const blockDepth = options.blockDepth ?? DEFAULT_ASTC_BLOCK_DEPTH;
+  if (!ASTCProtocol.isValidBlockSize(blockWidth, blockHeight, blockDepth)) {
     throw new Error(
-      `PVR ASTC 4x4 HDR decode currently supports one 2D slice, got ${payloads.length}`
+      `Unsupported ASTC HDR block size: ${formatBlockLabel(blockWidth, blockHeight, blockDepth)}`
+    );
+  }
+  const blockLabel = formatBlockLabel(blockWidth, blockHeight, blockDepth);
+
+  if (payloads.length === 0) {
+    throw new Error(`PVR ASTC ${blockLabel} HDR decode requires at least one payload`);
+  }
+  if (blockDepth > 1 && payloads.length !== 1) {
+    throw new Error(
+      `PVR ASTC ${blockLabel} HDR decode requires one packed 3D payload, got ${payloads.length}`
+    );
+  }
+  const depth = options.depth ?? (blockDepth === 1 ? payloads.length : 1);
+  if (!Number.isSafeInteger(depth) || depth <= 0) {
+    throw new Error(`PVR ASTC ${blockLabel} HDR decode requires positive integer depth, got ${depth}`);
+  }
+  if (blockDepth === 1 && payloads.length !== depth) {
+    throw new Error(
+      `PVR ASTC ${blockLabel} HDR slice count mismatch: expected ${depth}, got ${payloads.length}`
     );
   }
 
   const blocksWide = Math.max(
     1,
-    checkedCeilDiv(width, ASTC_BLOCK_WIDTH, 'PVR ASTC HDR block columns')
+    checkedCeilDiv(width, blockWidth, 'PVR ASTC HDR block columns')
   );
   const blocksHigh = Math.max(
     1,
-    checkedCeilDiv(height, ASTC_BLOCK_HEIGHT, 'PVR ASTC HDR block rows')
+    checkedCeilDiv(height, blockHeight, 'PVR ASTC HDR block rows')
   );
-  const blockCount = checkedMultiply(
+  const blocksDeep = Math.max(
+    1,
+    checkedCeilDiv(depth, blockDepth, 'PVR ASTC HDR block slices')
+  );
+  const sliceBlockCount = checkedMultiply(
     blocksWide,
     blocksHigh,
+    'PVR ASTC HDR slice block count'
+  );
+  const blockCount = checkedMultiply(
+    sliceBlockCount,
+    blocksDeep,
     'PVR ASTC HDR block count'
   );
   const expectedSourceBytes = checkedMultiply(
@@ -44,7 +91,8 @@ export async function decodePVRAstcHdrSubresources(
     ASTC_BLOCK_BYTES,
     'PVR ASTC HDR source byte length'
   );
-  const texelCount = checkedMultiply(width, height, 'PVR ASTC HDR texel count');
+  const sliceTexelCount = checkedMultiply(width, height, 'PVR ASTC HDR slice texel count');
+  const texelCount = checkedMultiply(sliceTexelCount, depth, 'PVR ASTC HDR texel count');
   const outputFloatCount = checkedMultiply(
     texelCount,
     4,
@@ -58,11 +106,26 @@ export async function decodePVRAstcHdrSubresources(
     ),
     'PVR ASTC HDR output byte length'
   );
-  const payload = payloads[0];
-  if (payload.byteLength !== expectedSourceBytes) {
-    throw new Error(
-      `PVR ASTC 4x4 HDR payload size mismatch: expected ${expectedSourceBytes} bytes, got ${payload.byteLength}`
+
+  if (payloads.length === 1) {
+    if (payloads[0].byteLength !== expectedSourceBytes) {
+      throw new Error(
+        `PVR ASTC ${blockLabel} HDR payload size mismatch: expected ${expectedSourceBytes} bytes, got ${payloads[0].byteLength}`
+      );
+    }
+  } else {
+    const expectedSliceBytes = checkedMultiply(
+      sliceBlockCount,
+      ASTC_BLOCK_BYTES,
+      'PVR ASTC HDR slice source byte length'
     );
+    for (let slice = 0; slice < payloads.length; slice += 1) {
+      if (payloads[slice].byteLength !== expectedSliceBytes) {
+        throw new Error(
+          `PVR ASTC ${blockLabel} HDR slice ${slice} size mismatch: expected ${expectedSliceBytes} bytes, got ${payloads[slice].byteLength}`
+        );
+      }
+    }
   }
 
   const module = await getASTCDecoderModule();
@@ -73,22 +136,26 @@ export async function decodePVRAstcHdrSubresources(
     assertWasmAllocation(sourcePointer, expectedSourceBytes, 'ASTC HDR source');
     destinationPointer = module._malloc(outputBytes);
     assertWasmAllocation(destinationPointer, outputBytes, 'ASTC HDR output');
-    module.HEAPU8.set(payload, sourcePointer);
+    let writeOffset = sourcePointer;
+    for (const payload of payloads) {
+      module.HEAPU8.set(payload, writeOffset);
+      writeOffset += payload.byteLength;
+    }
 
     const status = module._tco_astc_decompress_hdr_rgba32f(
       sourcePointer,
-      payload.byteLength,
+      expectedSourceBytes,
       destinationPointer,
       outputFloatCount,
       width,
       height,
-      1,
-      ASTC_BLOCK_WIDTH,
-      ASTC_BLOCK_HEIGHT,
-      1
+      depth,
+      blockWidth,
+      blockHeight,
+      blockDepth
     );
     if (status !== 0) {
-      throw new Error(`Arm astcenc rejected PVR ASTC 4x4 HDR payload (status ${status})`);
+      throw new Error(`Arm astcenc rejected PVR ASTC ${blockLabel} HDR payload (status ${status})`);
     }
 
     const destinationOffset = destinationPointer / Float32Array.BYTES_PER_ELEMENT;

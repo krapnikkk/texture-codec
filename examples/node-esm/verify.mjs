@@ -2,6 +2,10 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import {
   CODEC_REGISTRY,
+  PVRChannelType,
+  PVRColorSpace,
+  PVRPixelFormat,
+  PVRProtocol,
   TextureCodecError,
   buildTextureDoctorReport,
   buildZip,
@@ -19,7 +23,7 @@ import { createTextureDecodeFacade, textureDecodeFacade } from 'texture-codec/de
 import { TextureDecodeFacade } from 'texture-codec/decoders/facade';
 import { ASTCDecoder, createAstcDecoder } from 'texture-codec/decoders/astc';
 import { createPkmDecoder } from 'texture-codec/decoders/pkm';
-import { decompressAstc } from 'texture-codec/decompressors/astc';
+import { decodePVRAstcHdrSubresources, decompressAstc } from 'texture-codec/decompressors/astc';
 import { decompressBcn } from 'texture-codec/decompressors/bcn';
 import { decompressEtc } from 'texture-codec/decompressors/etc';
 import createASTCDecoderModule, { wasmUrl as astcDecoderWasmUrl } from 'texture-codec/wasm/astc-decoder';
@@ -262,7 +266,7 @@ async function main() {
   }
   console.log('[PASS] bcdec unorm BC1-BC5/BC7 decode + non-multiple-of-4 (6x6) mip support');
 
-  // 7b. PVR ASTC 4x4 HDR round-trip (astc encoder -> astc-decoder HDR float32)
+  // 7b. PVR ASTC HDR round-trip (4x4 encode/decode + multi-block-size 6x6 / 8x8 / 3D 4x4x4 decode)
   {
     const pvrAstcHdr = await textureCodecFacade.encodeSource('pvr', hdrSource, {
       format: 'ASTC_4x4',
@@ -273,7 +277,65 @@ async function main() {
     assert.equal(decodedHdrLevel.width, 16);
     assert.equal(decodedHdrLevel.height, 16);
     assert.ok(decodedHdrLevel.data[15 * 4] > 2.5, 'ASTC HDR decoded peak should preserve HDR range > 2.5');
-    console.log('[PASS] PVR ASTC 4x4 HDR decode via astc-decoder');
+
+    // FP16 void-extent HDR constant color block (R=4.0 [0x4400], G=2.0 [0x4000], B=0.5 [0x3800], A=1.0 [0x3C00])
+    const fp16VoidExtent2d = new Uint8Array([
+      0xfc, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff,
+      0x00, 0x44, 0x00, 0x40, 0x00, 0x38, 0x00, 0x3c,
+    ]);
+    const repeatBlock = (block, count) => {
+      const out = new Uint8Array(block.byteLength * count);
+      for (let i = 0; i < count; i += 1) out.set(block, i * block.byteLength);
+      return out;
+    };
+
+    // Direct decodePVRAstcHdrSubresources for 6x6 and 8x8 2D blocks + 4x4x4 3D blocks
+    const hdr6x6Payload = repeatBlock(fp16VoidExtent2d, 4); // 12x12 at 6x6 = 2x2 blocks
+    const decoded6x6 = await decodePVRAstcHdrSubresources([hdr6x6Payload], 12, 12, {
+      blockWidth: 6,
+      blockHeight: 6,
+    });
+    assert.equal(decoded6x6.data.length, 12 * 12 * 4);
+    assert.ok(Math.abs(decoded6x6.data[0] - 4.0) < 1e-3 && Math.abs(decoded6x6.data[1] - 2.0) < 1e-3);
+
+    const hdr8x8Payload = repeatBlock(fp16VoidExtent2d, 4); // 16x16 at 8x8 = 2x2 blocks
+    const decoded8x8 = await decodePVRAstcHdrSubresources([hdr8x8Payload], 16, 16, {
+      blockWidth: 8,
+      blockHeight: 8,
+    });
+    assert.equal(decoded8x8.data.length, 16 * 16 * 4);
+    assert.ok(Math.abs(decoded8x8.data[0] - 4.0) < 1e-3);
+
+    // 3D FP16 void-extent block (bits 0..8 = 0x1FC, bit 9 = 1, bits 10..63 all 1s = no void-extent coords)
+    const fp16VoidExtent3d = new Uint8Array([
+      0xfc, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff,
+      0x00, 0x44, 0x00, 0x40, 0x00, 0x38, 0x00, 0x3c,
+    ]);
+    const decoded4x4x4 = await decodePVRAstcHdrSubresources([fp16VoidExtent3d], 4, 4, {
+      blockWidth: 4,
+      blockHeight: 4,
+      blockDepth: 4,
+      depth: 4,
+    });
+    assert.equal(decoded4x4x4.data.length, 4 * 4 * 4 * 4);
+    assert.ok(Math.abs(decoded4x4x4.data[0] - 4.0) < 1e-3);
+
+    // PVRDecoder end-to-end ASTC_6x6 HDR container decode (decodeAsset + decodePreview)
+    const pvr6x6HdrBytes = PVRProtocol.buildFile(12, 12, PVRPixelFormat.ASTC_6x6, hdr6x6Payload, {
+      colorSpace: PVRColorSpace.LINEAR_RGB,
+      channelType: PVRChannelType.FLOAT,
+    });
+    const decodedPvr6x6Asset = await textureCodecFacade.decodeAsset('pvr', pvr6x6HdrBytes);
+    const decodedPvr6x6Level = decodedPvr6x6Asset.layers[0]?.faces[0]?.levels[0];
+    assert.ok(decodedPvr6x6Level && decodedPvr6x6Level.data instanceof Float32Array);
+    assert.equal(decodedPvr6x6Level.pixelFormat, 'rgba32f');
+    assert.ok(Math.abs(decodedPvr6x6Level.data[0] - 4.0) < 1e-3);
+    const decodedPvr6x6Preview = await textureCodecFacade.decodePreview('pvr', pvr6x6HdrBytes);
+    assert.equal(decodedPvr6x6Preview.data[0], 255);
+    assert.equal(decodedPvr6x6Preview.data[1], 255);
+    assert.equal(decodedPvr6x6Preview.data[2], 128);
+    assert.equal(decodedPvr6x6Preview.data[3], 255);
+    console.log('[PASS] PVR ASTC HDR decode via astc-decoder (4x4, 6x6, 8x8, 3D 4x4x4)');
   }
 
   // 8. Direct decode-only WASM subpaths + 4096x4096 ALLOW_MEMORY_GROWTH=1 verification
@@ -363,6 +425,244 @@ async function main() {
       astcDec._free(dstPtr);
       astcDec._tco_astc_release_context();
     }
+  }
+
+  // 8b-2. astc-decoder _tco_astc_has_hdr_blocks exhaustive verification
+  {
+    assert.equal(typeof astcDec._tco_astc_has_hdr_blocks, 'function');
+
+    const writeBits128 = (buf, value, bitcount, bitoffset) => {
+      for (let i = 0; i < bitcount; i += 1) {
+        const bit = (value >>> i) & 1;
+        const pos = bitoffset + i;
+        const byteIdx = pos >>> 3;
+        const bitIdx = pos & 7;
+        if (bit) buf[byteIdx] |= 1 << bitIdx;
+        else buf[byteIdx] &= ~(1 << bitIdx);
+      }
+    };
+
+    const probeBlocks = (mod, bytes, bx, by, bz = 1) => {
+      const ptr = mod._malloc(bytes.byteLength || 16);
+      assert.ok(ptr !== 0);
+      try {
+        if (bytes.byteLength > 0) mod.HEAPU8.set(bytes, ptr);
+        return mod._tco_astc_has_hdr_blocks(ptr, bytes.byteLength, bx, by, bz);
+      } finally {
+        mod._free(ptr);
+      }
+    };
+
+    const decodeLdrBlock = (mod, block, bx, by, bz = 1) => {
+      const outLen = bx * by * bz * 4;
+      const srcPtr = mod._malloc(16);
+      const dstPtr = mod._malloc(outLen);
+      try {
+        mod.HEAPU8.set(block, srcPtr);
+        const status = mod._tco_astc_decompress_ldr_rgba8(srcPtr, 16, dstPtr, outLen, bx, by, bz, bx, by, bz, 0);
+        return { status, rgba: mod.HEAPU8.slice(dstPtr, dstPtr + outLen) };
+      } finally {
+        mod._free(srcPtr);
+        mod._free(dstPtr);
+      }
+    };
+
+    const decodeHdrBlock = (mod, block, bx, by, bz = 1) => {
+      const outFloats = bx * by * bz * 4;
+      const srcPtr = mod._malloc(16);
+      const dstPtr = mod._malloc(outFloats * 4);
+      try {
+        mod.HEAPU8.set(block, srcPtr);
+        const status = mod._tco_astc_decompress_hdr_rgba32f(srcPtr, 16, dstPtr, outFloats, bx, by, bz, bx, by, bz);
+        return { status };
+      } finally {
+        mod._free(srcPtr);
+        mod._free(dstPtr);
+      }
+    };
+
+    // 1. Fresh instance: verify zero heap growth (no ~3.5 MB context allocation during probe)
+    const freshAstcDec = await instantiateNodeWasm(createASTCDecoderModule, astcDecoderWasmUrl);
+    const freshInitialBytes = freshAstcDec.HEAPU8.buffer.byteLength;
+    assert.ok(freshInitialBytes <= 4 * 1024 * 1024, `astc-decoder initial memory exceeded 4 MB: ${freshInitialBytes}`);
+
+    // Pure magenta (255, 0, 255, 255) LDR U16 void-extent block must return 0 (no false positive)
+    const ldrMagentaVoidExtent = new Uint8Array([
+      0xfc, 0xfd, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff,
+      0xff, 0xff, 0x00, 0x00, 0xff, 0xff, 0xff, 0xff,
+    ]);
+    // Pure HDR FP16 void-extent constant color block must return 1
+    const hdrFp16VoidExtent = new Uint8Array([
+      0xfc, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff,
+      0x00, 0x44, 0x00, 0x40, 0x00, 0x38, 0x00, 0x3c,
+    ]);
+    const tiledLdr6x6 = tileBlocks(ldrMagentaVoidExtent, 86 * 86); // 512x512 at 6x6 (~118 KB)
+    assert.equal(probeBlocks(freshAstcDec, tiledLdr6x6, 6, 6, 1), 0);
+    assert.equal(
+      freshAstcDec.HEAPU8.buffer.byteLength,
+      freshInitialBytes,
+      '_tco_astc_has_hdr_blocks must not allocate decompress context or grow 4 MB initial heap'
+    );
+    assert.equal(probeBlocks(freshAstcDec, hdrFp16VoidExtent, 6, 6, 1), 1);
+    const ldrMagentaDec = decodeLdrBlock(astcDec, ldrMagentaVoidExtent, 6, 6, 1);
+    assert.equal(ldrMagentaDec.status, 0);
+    assert.deepEqual([...ldrMagentaDec.rgba.subarray(0, 4)], [255, 0, 255, 255]);
+    const hdrFp16LdrDec = decodeLdrBlock(astcDec, hdrFp16VoidExtent, 6, 6, 1);
+    assert.deepEqual([...hdrFp16LdrDec.rgba.subarray(0, 4)], [255, 0, 255, 255]);
+    assert.equal(decodeHdrBlock(astcDec, hdrFp16VoidExtent, 6, 6, 1).status, 0);
+
+    // 2. All 16 Color Endpoint Modes (CEM 0..15) in 1-partition 4x4 block (block_mode = 0x042, weight_bits = 32)
+    // Explicitly verifies CEM 6 (FMT_RGB_SCALE) is LDR (0) while {2, 3, 7, 11, 14, 15} are HDR (1).
+    const hdrCems = new Set([2, 3, 7, 11, 14, 15]);
+    for (let cem = 0; cem < 16; cem += 1) {
+      const block = new Uint8Array(16);
+      writeBits128(block, 0x042, 11, 0);
+      writeBits128(block, 0, 2, 11); // 1 partition
+      writeBits128(block, cem, 4, 13);
+      const expected = hdrCems.has(cem) ? 1 : 0;
+      assert.equal(probeBlocks(astcDec, block, 4, 4, 1), expected, `CEM ${cem} mismatch`);
+      assert.equal(decodeHdrBlock(astcDec, block, 4, 4, 1).status, 0, `CEM ${cem} should be valid in astcenc`);
+      const ldrCheck = decodeLdrBlock(astcDec, block, 4, 4, 1);
+      if (expected === 1) {
+        assert.deepEqual([...ldrCheck.rgba.subarray(0, 4)], [255, 0, 255, 255], `HDR CEM ${cem} expected magenta in LDR`);
+      } else {
+        assert.notDeepEqual([...ldrCheck.rgba.subarray(0, 4)], [255, 0, 255, 255], `LDR CEM ${cem} unexpected magenta`);
+      }
+    }
+
+    // 3. Multi-partition (2, 3, 4 partitions: matched & unmatched) + dual-plane (valid 3p & invalid 4p)
+    {
+      // 2-partition unmatched: partition 0 = LDR CEM 0, partition 1 = HDR CEM 2
+      // baseclass = 1 (base=0), class bits = [0, 0], low bits = [0, 2] -> encoded_type = 1 | (0<<2) | (0<<3) | (0<<4) | (2<<6) = 0x81
+      const twoPartUnmatched = new Uint8Array(16);
+      writeBits128(twoPartUnmatched, 0x042, 11, 0);
+      writeBits128(twoPartUnmatched, 1, 2, 11); // 2 partitions
+      writeBits128(twoPartUnmatched, 0x81 & 0x3f, 6, 23);
+      writeBits128(twoPartUnmatched, 0x81 >>> 6, 2, 128 - 32 - 2);
+      assert.equal(probeBlocks(astcDec, twoPartUnmatched, 4, 4, 1), 1);
+      assert.equal(decodeHdrBlock(astcDec, twoPartUnmatched, 4, 4, 1).status, 0);
+
+      // 4-partition unmatched: partitions [0, 0, 0, 2] -> baseclass = 1, low bits = [0, 0, 0, 2]
+      const fourPartHdr = new Uint8Array(16);
+      writeBits128(fourPartHdr, 0x042, 11, 0);
+      writeBits128(fourPartHdr, 3, 2, 11); // 4 partitions
+      const enc4 = 1 | (2 << 12); // high 8 bits at below_weights_pos = 128 - 32 - 8 = 88
+      writeBits128(fourPartHdr, enc4 & 0x3f, 6, 23);
+      writeBits128(fourPartHdr, enc4 >>> 6, 8, 88);
+      assert.equal(probeBlocks(astcDec, fourPartHdr, 4, 4, 1), 1);
+      assert.equal(decodeHdrBlock(astcDec, fourPartHdr, 4, 4, 1).status, 0);
+
+      // Dual-plane (block_mode = 0x441, weight_bits = 32) + 3 partitions matched HDR CEM 7 -> VALID HDR (1)
+      const dualPlane3p = new Uint8Array(16);
+      writeBits128(dualPlane3p, 0x441, 11, 0);
+      writeBits128(dualPlane3p, 2, 2, 11); // 3 partitions
+      writeBits128(dualPlane3p, 7 << 2, 6, 23); // baseclass 0 (matched) -> CEM 7
+      assert.equal(probeBlocks(astcDec, dualPlane3p, 4, 4, 1), 1);
+      assert.equal(decodeHdrBlock(astcDec, dualPlane3p, 4, 4, 1).status, 0);
+
+      // Dual-plane + 4 partitions matched HDR CEM 2 -> ERROR block -> must return 0 (and astcenc rejects with NonFiniteOutput -5)
+      const dualPlane4pError = new Uint8Array(16);
+      writeBits128(dualPlane4pError, 0x441, 11, 0);
+      writeBits128(dualPlane4pError, 3, 2, 11); // 4 partitions (illegal with dual-plane)
+      writeBits128(dualPlane4pError, 2 << 2, 6, 23);
+      assert.equal(probeBlocks(astcDec, dualPlane4pError, 4, 4, 1), 0);
+      assert.equal(decodeHdrBlock(astcDec, dualPlane4pError, 4, 4, 1).status, -5);
+
+      // 4 partitions matched HDR CEM 15 (color_integer_count = 32 > 18) -> ERROR block -> must return 0
+      const tooManyIntsError = new Uint8Array(16);
+      writeBits128(tooManyIntsError, 0x042, 11, 0);
+      writeBits128(tooManyIntsError, 3, 2, 11);
+      writeBits128(tooManyIntsError, 15 << 2, 6, 23);
+      assert.equal(probeBlocks(astcDec, tooManyIntsError, 4, 4, 1), 0);
+      assert.equal(decodeHdrBlock(astcDec, tooManyIntsError, 4, 4, 1).status, -5);
+
+      // Corrupted 2D void-extent FP16 (rsvbits != 3) -> ERROR block -> must return 0
+      const badVoidExtent = new Uint8Array(hdrFp16VoidExtent);
+      badVoidExtent[1] = 0xfb; // clear bit 10
+      assert.equal(probeBlocks(astcDec, badVoidExtent, 6, 6, 1), 0);
+      assert.equal(decodeHdrBlock(astcDec, badVoidExtent, 6, 6, 1).status, -5);
+
+      // Corrupted 2D void-extent FP16 (vx_low_s >= vx_high_s and not all-ones) -> ERROR block -> must return 0
+      const badVoidExtentCoords = new Uint8Array(hdrFp16VoidExtent);
+      badVoidExtentCoords[2] = 0x00;
+      badVoidExtentCoords[3] = 0x00;
+      assert.equal(probeBlocks(astcDec, badVoidExtentCoords, 6, 6, 1), 0);
+      assert.equal(decodeHdrBlock(astcDec, badVoidExtentCoords, 6, 6, 1).status, -5);
+    }
+
+    // 4. 3D ASTC blocks (4x4x4): 3D FP16 void-extent, 3D U16 void-extent, 3D HDR CEM 11, 3D LDR CEM 6
+    {
+      assert.equal(probeBlocks(astcDec, hdrFp16VoidExtent, 4, 4, 4), 1);
+      assert.equal(probeBlocks(astcDec, ldrMagentaVoidExtent, 4, 4, 4), 0);
+
+      const block3dHdr = new Uint8Array(16);
+      writeBits128(block3dHdr, 0x141, 11, 0); // 4x4x2 QUANT_2 (weight_bits = 32)
+      writeBits128(block3dHdr, 0, 2, 11);
+      writeBits128(block3dHdr, 11, 4, 13); // HDR RGB
+      assert.equal(probeBlocks(astcDec, block3dHdr, 4, 4, 4), 1);
+      assert.equal(decodeHdrBlock(astcDec, block3dHdr, 4, 4, 4).status, 0);
+
+      const block3dLdr = new Uint8Array(16);
+      writeBits128(block3dLdr, 0x141, 11, 0);
+      writeBits128(block3dLdr, 0, 2, 11);
+      writeBits128(block3dLdr, 6, 4, 13); // LDR RGB scale
+      assert.equal(probeBlocks(astcDec, block3dLdr, 4, 4, 4), 0);
+    }
+
+    // 5. Real encoder outputs (LDR 4x4/6x6/8x8 + HDR 4x4) and official ARM astcenc Test/Data fixtures
+    {
+      const pvrHdr = await textureCodecFacade.encodeSource('pvr', hdrSource, { format: 'ASTC_4x4' });
+      const pvrHdrLayout = PVRProtocol.inspect(pvrHdr.data);
+      const pvrHdrBlocks = pvrHdr.data.subarray(
+        pvrHdrLayout.subresources[0].offset,
+        pvrHdrLayout.subresources[0].offset + pvrHdrLayout.subresources[0].byteLength
+      );
+      assert.equal(probeBlocks(astcDec, pvrHdrBlocks, 4, 4, 1), 1);
+
+      for (const fmt of ['4x4', '6x6', '8x8']) {
+        const [bx, by] = fmt.split('x').map(Number);
+        const ldrComp = await compressByFormat(image, { format: fmt });
+        assert.equal(probeBlocks(astcDec, ldrComp.data, bx, by, 1), 0, `Real LDR ${fmt} false positive`);
+      }
+
+      // Mixed buffer where only the last block is HDR -> detects HDR (1)
+      const ldr4x4 = await compressByFormat(image, { format: '4x4' });
+      const mixedBlocks = new Uint8Array(ldr4x4.data.byteLength + 16);
+      mixedBlocks.set(ldr4x4.data, 0);
+      mixedBlocks.set(hdrFp16VoidExtent, ldr4x4.data.byteLength);
+      assert.equal(probeBlocks(astcDec, mixedBlocks, 4, 4, 1), 1);
+
+      // Official ARM astcenc Test/Data fixtures (when present in repo checkout)
+      const armFixtures = [
+        ['third_party/astc_encoder/Test/Data/HDR-A-1x1.astc', 1],
+        ['third_party/astc_encoder/Test/Data/LDR-A-1x1.astc', 0],
+        ['third_party/astc_encoder/Test/Data/LDRS-A-1x1.astc', 0],
+        ['third_party/astc_encoder/Test/Data/Tiles/hdr.astc', 1],
+        ['third_party/astc_encoder/Test/Data/Tiles/ldr.astc', 0],
+      ];
+      for (const [fixturePath, expected] of armFixtures) {
+        const raw = await fs.readFile(new URL(`../../${fixturePath}`, import.meta.url));
+        assert.equal(
+          probeBlocks(astcDec, raw.subarray(16), raw[4], raw[5], raw[6]),
+          expected,
+          `Official ARM fixture ${fixturePath} mismatch`
+        );
+      }
+    }
+
+    // 6. Invalid arguments & block sizes must return < 0
+    assert.ok(astcDec._tco_astc_has_hdr_blocks(0, 16, 4, 4, 1) < 0);
+    assert.ok(probeBlocks(astcDec, new Uint8Array(0), 4, 4, 1) < 0);
+    assert.ok(probeBlocks(astcDec, new Uint8Array(15), 4, 4, 1) < 0);
+    assert.ok(probeBlocks(astcDec, new Uint8Array(17), 4, 4, 1) < 0);
+    assert.ok(probeBlocks(astcDec, hdrFp16VoidExtent, 0, 4, 1) < 0);
+    assert.ok(probeBlocks(astcDec, hdrFp16VoidExtent, 4, 4, 0) < 0);
+    assert.ok(probeBlocks(astcDec, hdrFp16VoidExtent, 7, 7, 1) < 0);
+    assert.ok(probeBlocks(astcDec, hdrFp16VoidExtent, 4, 4, 2) < 0);
+    assert.ok(probeBlocks(astcDec, hdrFp16VoidExtent, 0x10000004, 4, 1) < 0);
+
+    astcDec._tco_astc_release_context();
+    console.log('[PASS] astc-decoder _tco_astc_has_hdr_blocks (CEM 0..15, void-extent F16/U16, 2D/3D, ARM fixtures, zero heap growth)');
   }
 
   // 8c. bcdec 4096x4096 BC7 (grows from 2 MB -> > 80 MB)

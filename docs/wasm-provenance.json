@@ -21,8 +21,8 @@
       "artifacts": [
         { "path": "wasm/astc/astcenc.js", "bytes": 32649, "sha256": "494d1888d011f92649f977ae6ab0bed88208ff5dace00e10395460ada619fdf8" },
         { "path": "wasm/astc/astcenc.wasm", "bytes": 221586, "sha256": "4434fbe4e0e2adfb68a1d52d0c382857d273169e616b763ef7c6648bf679c81f" },
-        { "path": "wasm/astc-decoder/astc-decoder.js", "bytes": 7678, "sha256": "e1fd782b4f6a11f03f4e519bfa4d52f1b49471bbfa5c36420d53728202384edd" },
-        { "path": "wasm/astc-decoder/astc-decoder.wasm", "bytes": 43326, "sha256": "149501313b4874eaf0ef83c748c7d7912b9ef52ef2bcfc14d550254aafad2cf8" }
+        { "path": "wasm/astc-decoder/astc-decoder.js", "bytes": 7780, "sha256": "e2b810b3be1f2af2c1566ed0c87934ac8ee52f57ddfdd3b880cb58873e470c55" },
+        { "path": "wasm/astc-decoder/astc-decoder.wasm", "bytes": 45383, "sha256": "cf492125eb032342ba46ff7ba2da94acfd773d6dc30ad8c9c8084590ca3ae4a3" }
       ]
     },
     {

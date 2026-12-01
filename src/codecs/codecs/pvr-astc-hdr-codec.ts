@@ -7,6 +7,7 @@ import {
 export {
   convertPVRAstcHdrLevelToRGBA8,
   decodePVRAstcHdrSubresources,
+  type PVRAstcHdrDecodeOptions,
   type PVRAstcHdrDecodedLevel,
 } from './pvr-astc-hdr-decode';
 

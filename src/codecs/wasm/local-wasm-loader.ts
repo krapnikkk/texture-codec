@@ -147,6 +147,13 @@ export interface ASTCDecoderModule {
   HEAPF32: Float32Array;
   _malloc(size: number): number;
   _free(pointer: number): void;
+  _tco_astc_has_hdr_blocks(
+    sourcePointer: number,
+    sourceByteLength: number,
+    blockWidth: number,
+    blockHeight: number,
+    blockDepth: number
+  ): number;
   _tco_astc_decompress_ldr_rgba8(
     sourcePointer: number,
     sourceByteLength: number,

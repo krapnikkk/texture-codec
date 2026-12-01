@@ -7,6 +7,21 @@ export interface ASTCDecoderModule {
   HEAPF32: Float32Array;
   _malloc(size: number): number;
   _free(pointer: number): void;
+  /**
+   * Inspects raw 16-byte ASTC block headers without pixel decompression or
+   * context allocation.
+   * Returns:
+   * - `1` if at least one valid (non-error) HDR block is present (including FP16 void-extent blocks)
+   * - `0` if no valid HDR blocks are present
+   * - `< 0` on invalid arguments, misaligned length, or unsupported block footprint
+   */
+  _tco_astc_has_hdr_blocks(
+    sourcePointer: number,
+    sourceByteLength: number,
+    blockWidth: number,
+    blockHeight: number,
+    blockDepth: number
+  ): number;
   _tco_astc_decompress_ldr_rgba8(
     sourcePointer: number,
     sourceByteLength: number,

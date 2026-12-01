@@ -6,6 +6,7 @@ export { ASTCDecompressor };
 export {
   convertPVRAstcHdrLevelToRGBA8,
   decodePVRAstcHdrSubresources,
+  type PVRAstcHdrDecodeOptions,
   type PVRAstcHdrDecodedLevel,
 } from '../codecs/pvr-astc-hdr-decode';
 

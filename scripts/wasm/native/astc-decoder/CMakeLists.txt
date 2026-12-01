@@ -62,7 +62,7 @@ target_link_options(astc-decoder PRIVATE
     "SHELL:-sMALLOC=emmalloc"
     "SHELL:-sDYNAMIC_EXECUTION=0"
     "SHELL:-sSINGLE_FILE=0"
-    "SHELL:-sEXPORTED_FUNCTIONS=['_malloc','_free','_tco_astc_decompress_ldr_rgba8','_tco_astc_decompress_hdr_rgba32f','_tco_astc_release_context']"
+    "SHELL:-sEXPORTED_FUNCTIONS=['_malloc','_free','_tco_astc_has_hdr_blocks','_tco_astc_decompress_ldr_rgba8','_tco_astc_decompress_hdr_rgba32f','_tco_astc_release_context']"
     "SHELL:-sEXPORTED_RUNTIME_METHODS=['HEAPU8','HEAPF32']"
 )
 

@@ -74,6 +74,30 @@ assert.ok(etcDecoderWasmUrl instanceof URL);
 assert.ok(crunchDecoderWasmUrl instanceof URL);
 assert.ok(bcdecWasmUrl instanceof URL);
 
+{
+  const fs = await import('node:fs/promises');
+  const wasmBinary = await fs.readFile(astcDecoderWasmUrl);
+  const astcDec = await createASTCDecoderModule({
+    instantiateWasm(imports, receiveInstance) {
+      void WebAssembly.instantiate(wasmBinary, imports).then((res) =>
+        receiveInstance(res.instance, res.module)
+      );
+      return {};
+    },
+  });
+  assert.equal(typeof astcDec._tco_astc_has_hdr_blocks, 'function');
+  const ptr = astcDec._malloc(16);
+  try {
+    astcDec.HEAPU8.set(
+      new Uint8Array([0xfc, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0x00, 0x44, 0x00, 0x40, 0x00, 0x38, 0x00, 0x3c]),
+      ptr
+    );
+    assert.equal(astcDec._tco_astc_has_hdr_blocks(ptr, 16, 6, 6, 1), 1);
+  } finally {
+    astcDec._free(ptr);
+  }
+}
+
 const data = new Uint8Array(16 * 16 * 4);
 for (let i = 0; i < data.length; i += 4) {
   data[i] = (i * 7) & 0xff;

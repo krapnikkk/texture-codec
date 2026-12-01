@@ -188,7 +188,12 @@ export class PVRDecoder extends BaseDecoder {
       ? await decodePVRAstcHdrSubresources(
           [payload],
           baseSubresource.width,
-          baseSubresource.height
+          baseSubresource.height,
+          {
+            blockWidth: formatInfo.blockWidth,
+            blockHeight: formatInfo.blockHeight,
+            blockDepth: formatInfo.blockDepth,
+          }
         )
       : this.isBC7Format(formatInfo.name)
       ? await decodePVRBC7Subresources(
@@ -356,7 +361,12 @@ export class PVRDecoder extends BaseDecoder {
             ? await decodePVRAstcHdrSubresources(
                 payloads,
                 firstSubresource.width,
-                firstSubresource.height
+                firstSubresource.height,
+                {
+                  blockWidth: formatInfo.blockWidth,
+                  blockHeight: formatInfo.blockHeight,
+                  blockDepth: formatInfo.blockDepth,
+                }
               )
             : this.isBC7Format(formatInfo.name)
             ? await decodePVRBC7Subresources(
@@ -642,7 +652,9 @@ export class PVRDecoder extends BaseDecoder {
         );
       }
       if (header.colorSpace !== PVRColorSpace.LINEAR_RGB) {
-        throw new Error('PVR ASTC 4x4 HDR decode requires linear color space');
+        throw new Error(
+          `PVR ASTC ${formatInfo.blockWidth}x${formatInfo.blockHeight} HDR decode requires linear color space`
+        );
       }
       return layout;
     }
@@ -742,8 +754,8 @@ export class PVRDecoder extends BaseDecoder {
   private isAstcHdrFormat(
     format: string,
     effectiveChannelType: number
-  ): format is 'ASTC_4x4' {
-    return format === 'ASTC_4x4' && effectiveChannelType === PVRChannelType.FLOAT;
+  ): boolean {
+    return SUPPORTED_ASTC_FORMATS.has(format) && effectiveChannelType === PVRChannelType.FLOAT;
   }
 
   private decodeBC6HSubresources(
