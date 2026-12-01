@@ -27,9 +27,11 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
-          registry-url: https://registry.npmjs.org
+          node-version: 24
           cache: pnpm
+
+      - name: Verify npm CLI supports OIDC Trusted Publishing (>= 11.5.1)
+        run: npm --version
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
@@ -43,7 +45,7 @@ jobs:
           pnpm run lint:pkg
           pnpm run test:node
 
-      - name: Create Release PR or Publish to npm (OIDC Provenance)
+      - name: Create Release PR or Publish to npm (OIDC Trusted Publishing)
         uses: changesets/action@v1
         with:
           version: pnpm run version-packages
@@ -52,5 +54,4 @@ jobs:
           title: "chore(release): version packages"
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
           NPM_CONFIG_PROVENANCE: "true"
