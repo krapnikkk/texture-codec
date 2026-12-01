@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
 import {
   CODEC_REGISTRY,
   TextureCodecError,
@@ -14,6 +15,11 @@ import {
   textureCodecFacade,
 } from 'texture-codec';
 import { createAstcCodec } from 'texture-codec/codecs/astc';
+import createASTCDecoderModule, { wasmUrl as astcDecoderWasmUrl } from 'texture-codec/wasm/astc-decoder';
+import createBCDECModule, { wasmUrl as bcdecWasmUrl } from 'texture-codec/wasm/bcdec';
+import createCrunchDecoderModule, { wasmUrl as crunchDecoderWasmUrl } from 'texture-codec/wasm/crunch-decoder';
+import createETCDecoderModule, { wasmUrl as etcDecoderWasmUrl } from 'texture-codec/wasm/etc-decoder';
+import createPVRCoreModule, { wasmUrl as pvrCoreWasmUrl } from 'texture-codec/wasm/pvr-core';
 
 function createGradientRgba(width, height) {
   const data = new Uint8Array(width * height * 4);
@@ -214,6 +220,230 @@ async function main() {
     (err) => err instanceof TextureCodecError
   );
   console.log('[PASS] createTextureCodecFacade (plugin-only ASTC) + TextureCodecError');
+
+  // 7. Full BC1-BC7 decode via bcdec (including non-multiple-of-4 dimensions)
+  const opaqueImage = {
+    width: image.width,
+    height: image.height,
+    data: new Uint8Array(image.data),
+  };
+  for (let i = 3; i < opaqueImage.data.length; i += 4) {
+    opaqueImage.data[i] = 255;
+  }
+  for (const format of ['BC1', 'BC2', 'BC3', 'BC4', 'BC5', 'BC7']) {
+    const srcImage = format === 'BC1' ? opaqueImage : image;
+    const compressed = await compressByFormat(srcImage, { format });
+    const decoded = await decompressByFormat(compressed.data, {
+      format,
+      width: srcImage.width,
+      height: srcImage.height,
+    });
+    assert.equal(decoded.width, srcImage.width);
+    assert.equal(decoded.height, srcImage.height);
+    assert.equal(decoded.data.byteLength, srcImage.width * srcImage.height * 4);
+    if (format !== 'BC4' && format !== 'BC5') {
+      const metrics = compareRgbaImages(srcImage, decoded);
+      assert.ok(metrics.psnrRgb >= 18, `${format} bcdec PSNR too low: ${metrics.psnrRgb.toFixed(2)} dB`);
+    }
+    const blockBytes = format === 'BC1' || format === 'BC4' ? 8 : 16;
+    const npotDecoded = await decompressByFormat(compressed.data.subarray(0, blockBytes * 4), {
+      format,
+      width: 6,
+      height: 6,
+    });
+    assert.equal(npotDecoded.data.byteLength, 6 * 6 * 4);
+  }
+  console.log('[PASS] bcdec unorm BC1-BC5/BC7 decode + non-multiple-of-4 (6x6) mip support');
+
+  // 7b. PVR ASTC 4x4 HDR round-trip (astc encoder -> astc-decoder HDR float32)
+  {
+    const pvrAstcHdr = await textureCodecFacade.encodeSource('pvr', hdrSource, {
+      format: 'ASTC_4x4',
+    });
+    const decodedHdrAsset = await textureCodecFacade.decodeAsset('pvr', pvrAstcHdr.data);
+    const decodedHdrLevel = decodedHdrAsset.layers[0]?.faces[0]?.levels[0];
+    assert.ok(decodedHdrLevel && decodedHdrLevel.data instanceof Float32Array);
+    assert.equal(decodedHdrLevel.width, 16);
+    assert.equal(decodedHdrLevel.height, 16);
+    assert.ok(decodedHdrLevel.data[15 * 4] > 2.5, 'ASTC HDR decoded peak should preserve HDR range > 2.5');
+    console.log('[PASS] PVR ASTC 4x4 HDR decode via astc-decoder');
+  }
+
+  // 8. Direct decode-only WASM subpaths + 4096x4096 ALLOW_MEMORY_GROWTH=1 verification
+  const instantiateNodeWasm = async (factory, wasmUrl) => {
+    const binary = await fs.readFile(wasmUrl);
+    return factory({
+      instantiateWasm(imports, receiveInstance) {
+        void WebAssembly.instantiate(binary, imports).then((res) =>
+          receiveInstance(res.instance, res.module)
+        );
+        return {};
+      },
+    });
+  };
+
+  const [etcDec, astcDec, crnDec, bcdecMod, pvrCoreMod] = await Promise.all([
+    instantiateNodeWasm(createETCDecoderModule, etcDecoderWasmUrl),
+    instantiateNodeWasm(createASTCDecoderModule, astcDecoderWasmUrl),
+    instantiateNodeWasm(createCrunchDecoderModule, crunchDecoderWasmUrl),
+    instantiateNodeWasm(createBCDECModule, bcdecWasmUrl),
+    instantiateNodeWasm(createPVRCoreModule, pvrCoreWasmUrl),
+  ]);
+
+  const tileBlocks = (singleBlock, blockCount) => {
+    const out = new Uint8Array(singleBlock.byteLength * blockCount);
+    for (let i = 0; i < blockCount; i += 1) {
+      out.set(singleBlock, i * singleBlock.byteLength);
+    }
+    return out;
+  };
+
+  const largeDim = 4096;
+  const largeRgbaBytes = largeDim * largeDim * 4;
+
+  // 8a. etc-decoder 4096x4096 (grows from 2 MB -> > 80 MB)
+  {
+    const sampleEtc = await compressByFormat(image, { format: 'ETC2_RGBA' });
+    const tiledEtc = tileBlocks(sampleEtc.data.subarray(0, 16), (largeDim / 4) * (largeDim / 4));
+    const srcPtr = etcDec._malloc(tiledEtc.byteLength);
+    const dstPtr = etcDec._malloc(largeRgbaBytes);
+    assert.ok(srcPtr !== 0 && dstPtr !== 0, 'etc-decoder 4K allocation failed');
+    try {
+      etcDec.HEAPU8.set(tiledEtc, srcPtr);
+      const status = etcDec._tco_etc_decode_rgba8(
+        srcPtr,
+        tiledEtc.byteLength,
+        largeDim,
+        largeDim,
+        3,
+        dstPtr,
+        largeRgbaBytes
+      );
+      assert.equal(status, 1, 'etc-decoder 4K decode failed');
+      assert.ok(etcDec.HEAPU8.buffer.byteLength >= largeRgbaBytes);
+    } finally {
+      etcDec._free(srcPtr);
+      etcDec._free(dstPtr);
+    }
+  }
+
+  // 8b. astc-decoder 4096x4096 LDR (8x8 blocks, grows from 4 MB -> > 70 MB) + release_context
+  {
+    const sampleAstc = await compressByFormat(image, { format: '8x8' });
+    const tiledAstc = tileBlocks(sampleAstc.data.subarray(0, 16), (largeDim / 8) * (largeDim / 8));
+    const srcPtr = astcDec._malloc(tiledAstc.byteLength);
+    const dstPtr = astcDec._malloc(largeRgbaBytes);
+    assert.ok(srcPtr !== 0 && dstPtr !== 0, 'astc-decoder 4K allocation failed');
+    try {
+      astcDec.HEAPU8.set(tiledAstc, srcPtr);
+      const status = astcDec._tco_astc_decompress_ldr_rgba8(
+        srcPtr,
+        tiledAstc.byteLength,
+        dstPtr,
+        largeRgbaBytes,
+        largeDim,
+        largeDim,
+        1,
+        8,
+        8,
+        1,
+        1
+      );
+      assert.equal(status, 0, `astc-decoder 4K decode failed with status ${status}`);
+      assert.ok(astcDec.HEAPU8.buffer.byteLength >= largeRgbaBytes);
+    } finally {
+      astcDec._free(srcPtr);
+      astcDec._free(dstPtr);
+      astcDec._tco_astc_release_context();
+    }
+  }
+
+  // 8c. bcdec 4096x4096 BC7 (grows from 2 MB -> > 80 MB)
+  {
+    const sampleBc7 = await compressByFormat(image, { format: 'BC7' });
+    const tiledBc7 = tileBlocks(sampleBc7.data.subarray(0, 16), (largeDim / 4) * (largeDim / 4));
+    const srcPtr = bcdecMod._malloc(tiledBc7.byteLength);
+    const dstPtr = bcdecMod._malloc(largeRgbaBytes);
+    assert.ok(srcPtr !== 0 && dstPtr !== 0, 'bcdec 4K allocation failed');
+    try {
+      bcdecMod.HEAPU8.set(tiledBc7, srcPtr);
+      const status = bcdecMod._tco_bcdec_decode_unorm_rgba8(
+        srcPtr,
+        tiledBc7.byteLength,
+        dstPtr,
+        largeRgbaBytes,
+        largeDim,
+        largeDim,
+        5
+      );
+      assert.equal(status, 1, 'bcdec 4K BC7 decode failed');
+      assert.ok(bcdecMod.HEAPU8.buffer.byteLength >= largeRgbaBytes);
+    } finally {
+      bcdecMod._free(srcPtr);
+      bcdecMod._free(dstPtr);
+    }
+  }
+
+  // 8d. pvr-core 4096x4096 PVRTC 4bpp (grows from 2 MB -> > 72 MB)
+  {
+    const pvrtcBytes = (largeDim * largeDim) / 2;
+    const srcPtr = pvrCoreMod._malloc(pvrtcBytes);
+    const dstPtr = pvrCoreMod._malloc(largeRgbaBytes);
+    assert.ok(srcPtr !== 0 && dstPtr !== 0, 'pvr-core 4K allocation failed');
+    try {
+      pvrCoreMod.HEAPU8.fill(0, srcPtr, srcPtr + pvrtcBytes);
+      const status = pvrCoreMod._tco_pvr_decompress_pvrtc(
+        srcPtr,
+        pvrtcBytes,
+        0,
+        largeDim,
+        largeDim,
+        dstPtr,
+        largeRgbaBytes
+      );
+      assert.equal(status, 0, `pvr-core 4K PVRTC decode failed with status ${status}`);
+      assert.ok(pvrCoreMod.HEAPU8.buffer.byteLength >= largeRgbaBytes);
+    } finally {
+      pvrCoreMod._free(srcPtr);
+      pvrCoreMod._free(dstPtr);
+    }
+  }
+
+  // 8e. crunch-decoder subpath decode + memory growth past 2 MB initial
+  {
+    const encodedCrn = await textureCodecFacade.encode('crn', image, { format: 'BC1' });
+    const growPtr = crnDec._malloc(8 * 1024 * 1024);
+    assert.ok(growPtr !== 0, 'crunch-decoder 8 MB growth allocation failed');
+    crnDec._free(growPtr);
+    assert.ok(crnDec.HEAPU8.buffer.byteLength >= 8 * 1024 * 1024);
+
+    const srcPtr = crnDec._malloc(encodedCrn.data.byteLength);
+    assert.ok(srcPtr !== 0);
+    try {
+      crnDec.HEAPU8.set(encodedCrn.data, srcPtr);
+      assert.equal(crnDec._crn_get_width(srcPtr, encodedCrn.data.byteLength), image.width);
+      assert.equal(crnDec._crn_get_height(srcPtr, encodedCrn.data.byteLength), image.height);
+      const dxtSize = crnDec._crn_get_uncompressed_size(srcPtr, encodedCrn.data.byteLength, 0);
+      const dstPtr = crnDec._malloc(dxtSize);
+      assert.ok(dstPtr !== 0);
+      try {
+        const ok = crnDec._tco_crn_decompress_level_faces(
+          srcPtr,
+          encodedCrn.data.byteLength,
+          dstPtr,
+          dxtSize,
+          0
+        );
+        assert.equal(ok, 1, 'crunch-decoder level unpack failed');
+      } finally {
+        crnDec._free(dstPtr);
+      }
+    } finally {
+      crnDec._free(srcPtr);
+    }
+  }
+
+  console.log('[PASS] decode-only WASM subpaths + 4096x4096 ALLOW_MEMORY_GROWTH=1 verified');
 
   console.log(`\nNode ESM zero-config verification PASSED in ${Date.now() - startMs} ms.`);
 }

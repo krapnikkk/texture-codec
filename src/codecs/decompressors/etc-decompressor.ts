@@ -21,7 +21,7 @@ import {
 import { ETC_FORMATS } from '../../core/index';
 import {
   assertSupportedFormat,
-  getETCModule,
+  getETCDecoderModule,
   withWasmBuffers,
   wrapCodecError,
 } from '../wasm/codec-runtime';
@@ -73,7 +73,7 @@ export class ETCDecompressor implements IDecompressor {
       );
     }
 
-    const module = await getETCModule();
+    const module = await getETCDecoderModule();
     const { formatId, bytesPerBlock } = getEtcDecodeFormatInfo(format);
     const expectedSrcBytes = Math.ceil(width / 4) * Math.ceil(height / 4) * bytesPerBlock;
     if (compressedData.byteLength < expectedSrcBytes) {

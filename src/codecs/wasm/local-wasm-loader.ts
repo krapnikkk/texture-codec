@@ -142,6 +142,39 @@ export interface ASTCModule {
   ) => { success: boolean; data?: Uint8Array; error?: string };
 }
 
+export interface ASTCDecoderModule {
+  HEAPU8: Uint8Array;
+  HEAPF32: Float32Array;
+  _malloc(size: number): number;
+  _free(pointer: number): void;
+  _tco_astc_decompress_ldr_rgba8(
+    sourcePointer: number,
+    sourceByteLength: number,
+    destinationPointer: number,
+    destinationByteLength: number,
+    width: number,
+    height: number,
+    depth: number,
+    blockWidth: number,
+    blockHeight: number,
+    blockDepth: number,
+    isSrgb: number
+  ): number;
+  _tco_astc_decompress_hdr_rgba32f(
+    sourcePointer: number,
+    sourceByteLength: number,
+    destinationPointer: number,
+    destinationFloatCount: number,
+    width: number,
+    height: number,
+    depth: number,
+    blockWidth: number,
+    blockHeight: number,
+    blockDepth: number
+  ): number;
+  _tco_astc_release_context(): void;
+}
+
 export const ETC_WASM_FORMAT = {
   ETC1_RGB: 0,
   ETC2_RGB: 1,
@@ -214,6 +247,31 @@ export interface ETCModule {
   ): number;
 }
 
+export interface ETCDecoderModule {
+  HEAPU8: Uint8Array;
+  HEAPF32: Float32Array;
+  _malloc(size: number): number;
+  _free(pointer: number): void;
+  _tco_etc_decode_rgba8(
+    srcBlocksPtr: number,
+    srcByteLen: number,
+    width: number,
+    height: number,
+    formatId: number,
+    dstRgbaPtr: number,
+    dstByteLen: number
+  ): number;
+  _tco_etc_decode_eac_snorm_rgba32f(
+    srcBlocksPtr: number,
+    srcByteLen: number,
+    width: number,
+    height: number,
+    channelCount: number,
+    dstRgba32fPtr: number,
+    dstFloatCount: number
+  ): number;
+}
+
 export interface BCNModuleType {
   HEAPU8: Uint8Array;
   HEAPF32: Float32Array;
@@ -253,6 +311,18 @@ export interface BCNModuleType {
   _unpack_bc4(pBlockBits: number, pPixels: number, stride: number): void;
 }
 
+export const BCDEC_UNORM_FORMAT = {
+  BC1: 0,
+  BC2: 1,
+  BC3: 2,
+  BC4: 3,
+  BC5: 4,
+  BC7: 5,
+} as const;
+
+export type BCDECUnormFormatId =
+  (typeof BCDEC_UNORM_FORMAT)[keyof typeof BCDEC_UNORM_FORMAT];
+
 export interface BCDECModule {
   HEAPU8: Uint8Array;
   HEAPF32: Float32Array;
@@ -274,6 +344,15 @@ export interface BCDECModule {
     destinationSize: number,
     width: number,
     height: number
+  ): number;
+  _tco_bcdec_decode_unorm_rgba8(
+    sourcePointer: number,
+    sourceSize: number,
+    destinationPointer: number,
+    destinationSize: number,
+    width: number,
+    height: number,
+    formatId: number
   ): number;
   _tco_bcdec_decode_bc6h_ufloat_rgba32f(
     sourcePointer: number,
@@ -407,6 +486,34 @@ export interface CrunchModule {
   _crn_free_data(ptr: number): void;
 }
 
+export interface CrunchDecoderModule {
+  HEAPU8: Uint8Array;
+  _malloc(size: number): number;
+  _free(ptr: number): void;
+  _crn_get_width(srcPtr: number, srcSize: number): number;
+  _crn_get_height(srcPtr: number, srcSize: number): number;
+  _crn_get_levels(srcPtr: number, srcSize: number): number;
+  _tco_crn_get_faces(srcPtr: number, srcSize: number): number;
+  _crn_get_dxt_format(srcPtr: number, srcSize: number): number;
+  _crn_get_bytes_per_block(srcPtr: number, srcSize: number): number;
+  _crn_get_uncompressed_size(srcPtr: number, srcSize: number, level: number): number;
+  _crn_decompress(
+    srcPtr: number,
+    srcSize: number,
+    dstPtr: number,
+    dstSize: number,
+    firstLevel: number,
+    levelCount: number
+  ): void;
+  _tco_crn_decompress_level_faces(
+    srcPtr: number,
+    srcSize: number,
+    dstPtr: number,
+    dstSize: number,
+    level: number
+  ): number;
+}
+
 type KtxEnumValue = number | { value: number };
 
 export interface KTXModule {
@@ -459,26 +566,32 @@ export interface KTXModule {
 }
 
 let astcModulePromise: Promise<ASTCModule> | null = null;
+let astcDecoderModulePromise: Promise<ASTCDecoderModule> | null = null;
 let etcModulePromise: Promise<ETCModule> | null = null;
+let etcDecoderModulePromise: Promise<ETCDecoderModule> | null = null;
 let bcnModulePromise: Promise<BCNModuleType> | null = null;
 let bcdecModulePromise: Promise<BCDECModule> | null = null;
 let pvrtcModulePromise: Promise<PVRTCModule> | null = null;
 let pvrtc1TwoBppModulePromise: Promise<PVRTC1TwoBppModule> | null = null;
 let pvrCoreModulePromise: Promise<PVRCoreModule> | null = null;
 let crunchModulePromise: Promise<CrunchModule> | null = null;
+let crunchDecoderModulePromise: Promise<CrunchDecoderModule> | null = null;
 let ktxModulePromise: Promise<KTXModule> | null = null;
 let basisEncoderModulePromise: Promise<unknown> | null = null;
 let basisTranscoderModulePromise: Promise<unknown> | null = null;
 
 registerWasmCacheResetter(() => {
   astcModulePromise = null;
+  astcDecoderModulePromise = null;
   etcModulePromise = null;
+  etcDecoderModulePromise = null;
   bcnModulePromise = null;
   bcdecModulePromise = null;
   pvrtcModulePromise = null;
   pvrtc1TwoBppModulePromise = null;
   pvrCoreModulePromise = null;
   crunchModulePromise = null;
+  crunchDecoderModulePromise = null;
   ktxModulePromise = null;
   basisEncoderModulePromise = null;
   basisTranscoderModulePromise = null;
@@ -535,11 +648,39 @@ export async function loadASTCModule(): Promise<ASTCModule> {
   );
 }
 
+export async function loadASTCDecoderModule(): Promise<ASTCDecoderModule> {
+  return getRetryablePromise(
+    () => astcDecoderModulePromise,
+    (value) => { astcDecoderModulePromise = value; },
+    () =>
+      loadEsmWasmModule<ASTCDecoderModule>(
+        'astc-decoder',
+        'astc-decoder',
+        'astc-decoder.js',
+        'astc-decoder.wasm'
+      )
+  );
+}
+
 export async function loadETCModule(): Promise<ETCModule> {
   return getRetryablePromise(
     () => etcModulePromise,
     (value) => { etcModulePromise = value; },
     () => loadEsmWasmModule<ETCModule>('etc', 'etc', 'etc.js', 'etc.wasm')
+  );
+}
+
+export async function loadETCDecoderModule(): Promise<ETCDecoderModule> {
+  return getRetryablePromise(
+    () => etcDecoderModulePromise,
+    (value) => { etcDecoderModulePromise = value; },
+    () =>
+      loadEsmWasmModule<ETCDecoderModule>(
+        'etc-decoder',
+        'etc-decoder',
+        'etc-decoder.js',
+        'etc-decoder.wasm'
+      )
   );
 }
 
@@ -594,6 +735,20 @@ export async function loadCrunchModule(): Promise<CrunchModule> {
     () => crunchModulePromise,
     (value) => { crunchModulePromise = value; },
     () => loadEsmWasmModule<CrunchModule>('crunch', 'crunch', 'crunch.js', 'crunch.wasm')
+  );
+}
+
+export async function loadCrunchDecoderModule(): Promise<CrunchDecoderModule> {
+  return getRetryablePromise(
+    () => crunchDecoderModulePromise,
+    (value) => { crunchDecoderModulePromise = value; },
+    () =>
+      loadEsmWasmModule<CrunchDecoderModule>(
+        'crunch-decoder',
+        'crunch-decoder',
+        'crunch-decoder.js',
+        'crunch-decoder.wasm'
+      )
   );
 }
 

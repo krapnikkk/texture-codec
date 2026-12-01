@@ -1,4 +1,4 @@
-import { getETCModule, withWasmBuffers } from '../wasm/codec-runtime';
+import { getETCDecoderModule, getETCModule, withWasmBuffers } from '../wasm/codec-runtime';
 import { ETC_WASM_FORMAT } from '../wasm/local-wasm-loader';
 import {
   assertTextureDimensions,
@@ -168,7 +168,7 @@ export async function decodePVRSignedEACSubresources(
       'PVR signed EAC RGBA sample count'
     )
   );
-  const module = await getETCModule();
+  const module = await getETCDecoderModule();
 
   if (payloads.length === 0) {
     return { pixelFormat: 'rgba32f', channelType: 'snorm', data: output };

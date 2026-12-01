@@ -1,6 +1,7 @@
 #include <cstddef>
 #include <cmath>
 #include <cstdint>
+#include <cstring>
 #include <limits>
 
 #define BCDEC_IMPLEMENTATION
@@ -8,6 +9,40 @@
 #include "bcdec.h"
 
 namespace {
+
+enum BcdecUnormFormatId : std::uint32_t {
+  kBcdecBc1 = 0,
+  kBcdecBc2 = 1,
+  kBcdecBc3 = 2,
+  kBcdecBc4 = 3,
+  kBcdecBc5 = 4,
+  kBcdecBc7 = 5,
+};
+
+bool get_bcdec_unorm_block_size(std::uint32_t format_id, std::size_t* out_block_size) {
+  switch (format_id) {
+    case kBcdecBc1:
+      *out_block_size = BCDEC_BC1_BLOCK_SIZE;
+      return true;
+    case kBcdecBc2:
+      *out_block_size = BCDEC_BC2_BLOCK_SIZE;
+      return true;
+    case kBcdecBc3:
+      *out_block_size = BCDEC_BC3_BLOCK_SIZE;
+      return true;
+    case kBcdecBc4:
+      *out_block_size = BCDEC_BC4_BLOCK_SIZE;
+      return true;
+    case kBcdecBc5:
+      *out_block_size = BCDEC_BC5_BLOCK_SIZE;
+      return true;
+    case kBcdecBc7:
+      *out_block_size = BCDEC_BC7_BLOCK_SIZE;
+      return true;
+    default:
+      return false;
+  }
+}
 
 bool checked_multiply(std::size_t left, std::size_t right, std::size_t* result) {
   if (left != 0 && right > std::numeric_limits<std::size_t>::max() / left) {
@@ -197,6 +232,113 @@ int tco_bcdec_decode_bc6h_ufloat_rgba32f(
       width,
       height,
       false);
+}
+
+int tco_bcdec_decode_unorm_rgba8(
+    const std::uint8_t* source,
+    std::size_t source_size,
+    std::uint8_t* destination,
+    std::size_t destination_size,
+    std::uint32_t width,
+    std::uint32_t height,
+    std::uint32_t format_id) {
+  if (!source || !destination || width == 0 || height == 0) {
+    return 0;
+  }
+
+  std::size_t block_size = 0;
+  if (!get_bcdec_unorm_block_size(format_id, &block_size)) {
+    return 0;
+  }
+
+  const std::size_t blocks_x = (static_cast<std::size_t>(width) + 3U) / 4U;
+  const std::size_t blocks_y = (static_cast<std::size_t>(height) + 3U) / 4U;
+  std::size_t block_count = 0;
+  std::size_t expected_source_size = 0;
+  std::size_t texel_count = 0;
+  std::size_t expected_destination_size = 0;
+  if (!checked_multiply(blocks_x, blocks_y, &block_count) ||
+      !checked_multiply(block_count, block_size, &expected_source_size) ||
+      !checked_multiply(width, height, &texel_count) ||
+      !checked_multiply(texel_count, 4U, &expected_destination_size) ||
+      source_size != expected_source_size ||
+      destination_size != expected_destination_size) {
+    return 0;
+  }
+
+  for (std::size_t by = 0; by < blocks_y; ++by) {
+    for (std::size_t bx = 0; bx < blocks_x; ++bx) {
+      const std::uint8_t* src_block = source + (by * blocks_x + bx) * block_size;
+
+      if (format_id == kBcdecBc4) {
+        std::uint8_t block_r[16];
+        bcdec_bc4(src_block, block_r, 4, 0);
+        for (std::size_t py = 0; py < 4U; ++py) {
+          const std::size_t y = by * 4U + py;
+          if (y >= height) continue;
+          for (std::size_t px = 0; px < 4U; ++px) {
+            const std::size_t x = bx * 4U + px;
+            if (x >= width) continue;
+            const std::uint8_t v = block_r[py * 4U + px];
+            std::uint8_t* out = destination + (y * width + x) * 4U;
+            out[0] = v;
+            out[1] = v;
+            out[2] = v;
+            out[3] = 255U;
+          }
+        }
+      } else if (format_id == kBcdecBc5) {
+        std::uint8_t block_rg[32];
+        bcdec_bc5(src_block, block_rg, 8, 0);
+        for (std::size_t py = 0; py < 4U; ++py) {
+          const std::size_t y = by * 4U + py;
+          if (y >= height) continue;
+          for (std::size_t px = 0; px < 4U; ++px) {
+            const std::size_t x = bx * 4U + px;
+            if (x >= width) continue;
+            const std::size_t idx = (py * 4U + px) * 2U;
+            std::uint8_t* out = destination + (y * width + x) * 4U;
+            out[0] = block_rg[idx];
+            out[1] = block_rg[idx + 1U];
+            out[2] = 0U;
+            out[3] = 255U;
+          }
+        }
+      } else {
+        std::uint8_t block_rgba[64];
+        switch (format_id) {
+          case kBcdecBc1:
+            bcdec_bc1(src_block, block_rgba, 16);
+            break;
+          case kBcdecBc2:
+            bcdec_bc2(src_block, block_rgba, 16);
+            break;
+          case kBcdecBc3:
+            bcdec_bc3(src_block, block_rgba, 16);
+            break;
+          case kBcdecBc7:
+            bcdec_bc7(src_block, block_rgba, 16);
+            break;
+          default:
+            return 0;
+        }
+        for (std::size_t py = 0; py < 4U; ++py) {
+          const std::size_t y = by * 4U + py;
+          if (y >= height) continue;
+          for (std::size_t px = 0; px < 4U; ++px) {
+            const std::size_t x = bx * 4U + px;
+            if (x >= width) continue;
+            std::memcpy(
+                destination + (y * width + x) * 4U,
+                block_rgba + (py * 4U + px) * 4U,
+                4U);
+          }
+        }
+      }
+    }
+  }
+
+  return 1;
 }
 
 int tco_bcdec_decode_bc6h_sfloat_rgba32f(

@@ -9,6 +9,66 @@ const sbomPath = path.join(root, 'docs', 'wasm-sbom.cdx.json');
 const noticesPath = path.join(root, 'THIRD_PARTY_NOTICES.md');
 const wasmRoot = path.join(root, 'wasm');
 
+const DECODE_MAX_INITIAL_MEMORY_PAGES = new Map([
+  ['wasm/astc-decoder/astc-decoder.wasm', 64],
+  ['wasm/etc-decoder/etc-decoder.wasm', 64],
+  ['wasm/crunch-decoder/crunch-decoder.wasm', 64],
+  ['wasm/bcdec/bcdec.wasm', 64],
+  ['wasm/pvr-core/pvr-core.wasm', 64],
+  ['wasm/basis/transcoder/basis_transcoder.wasm', 64],
+]);
+
+function readUnsignedLeb128(bytes, offset) {
+  let result = 0;
+  let shift = 0;
+  let current = offset;
+  while (current < bytes.byteLength) {
+    const byte = bytes[current];
+    current += 1;
+    result |= (byte & 0x7f) << shift;
+    if ((byte & 0x80) === 0) {
+      return [result, current];
+    }
+    shift += 7;
+  }
+  throw new Error('Unexpected EOF while reading WASM LEB128');
+}
+
+function parseWasmInitialMemoryPages(bytes) {
+  assert(
+    bytes.byteLength >= 8 &&
+      bytes[0] === 0x00 &&
+      bytes[1] === 0x61 &&
+      bytes[2] === 0x73 &&
+      bytes[3] === 0x6d,
+    'Invalid WASM magic header'
+  );
+  let offset = 8;
+  while (offset < bytes.byteLength) {
+    const sectionId = bytes[offset];
+    offset += 1;
+    let sectionSize;
+    [sectionSize, offset] = readUnsignedLeb128(bytes, offset);
+    const sectionEnd = offset + sectionSize;
+    if (sectionId === 5) {
+      let memoryCount;
+      [memoryCount, offset] = readUnsignedLeb128(bytes, offset);
+      assert(memoryCount >= 1, 'WASM memory section has no memories');
+      const flags = bytes[offset];
+      offset += 1;
+      let initialPages;
+      [initialPages, offset] = readUnsignedLeb128(bytes, offset);
+      let maximumPages = null;
+      if ((flags & 1) !== 0) {
+        [maximumPages, offset] = readUnsignedLeb128(bytes, offset);
+      }
+      return { initialPages, maximumPages };
+    }
+    offset = sectionEnd;
+  }
+  throw new Error('WASM binary is missing a memory section');
+}
+
 function assert(condition, message) {
   if (!condition) throw new Error(message);
 }
@@ -79,6 +139,18 @@ for (const component of provenance.components) {
     const digest = createHash('sha256').update(bytes).digest('hex');
     assert(bytes.byteLength === artifact.bytes, `${artifact.path}: byte length drift`);
     assert(digest === artifact.sha256, `${artifact.path}: SHA-256 drift`);
+    if (artifact.path.endsWith('.wasm') && DECODE_MAX_INITIAL_MEMORY_PAGES.has(artifact.path)) {
+      const maxInitialPages = DECODE_MAX_INITIAL_MEMORY_PAGES.get(artifact.path);
+      const { initialPages, maximumPages } = parseWasmInitialMemoryPages(bytes);
+      assert(
+        initialPages <= maxInitialPages,
+        `${artifact.path}: initial linear memory ${initialPages} pages (${((initialPages * 64) / 1024).toFixed(2)} MB) exceeds ${maxInitialPages} pages (${((maxInitialPages * 64) / 1024).toFixed(2)} MB)`
+      );
+      assert(
+        maximumPages !== null && maximumPages >= 1024,
+        `${artifact.path}: expected ALLOW_MEMORY_GROWTH=1 (maximum pages=${String(maximumPages)})`
+      );
+    }
     if (artifact.path.endsWith('.js')) {
       const sourceText = bytes.toString('utf8');
       assert(

@@ -64,6 +64,7 @@ int tco_crn_decompress_level_faces(
   return success ? 1 : 0;
 }
 
+#if !defined(TCO_CRUNCH_DECODE_ONLY)
 int crn_encode_rgba(
     void* rgba,
     unsigned int width,
@@ -108,5 +109,6 @@ void crn_free_data(void* ptr) {
     crn_free_block(ptr);
   }
 }
+#endif  // !defined(TCO_CRUNCH_DECODE_ONLY)
 
 }

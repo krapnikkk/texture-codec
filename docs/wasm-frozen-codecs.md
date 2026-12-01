@@ -30,6 +30,5 @@
 - **ASTC Encoder 已回归官方上游**：`third_party/astc_encoder` 直接固定 `ARM-software/astc-encoder`
   v5.7.0（`baff485`），Embind 包装移至 `scripts/wasm/native/astc/astcenc_wasm.cpp`。
 - **BC6H Encoder 独立化**：`0xc0de/bc6h_enc`（MIT，`5994703`）拆分为独立官方子模块，不再混入 `bcnenc` fork。
-- **活跃解码替代**：`iOrange/bcdec`（MIT，`93628fe`）继续保持 `active` 生命周期，承担 signed BC4/BC5、
-  BC6H 与 BC7 解码。
+- **活跃解码替代**：`iOrange/bcdec`（MIT，`93628fe`）继续保持 `active` 生命周期，承担全部 BC1–BC7、signed BC4/BC5 与 BC6H 解码；独立只解码子路径 `etc-decoder`（纯 ISC `detex`）、`astc-decoder`（`ASTCENC_DECOMPRESSOR=ON`）与 `crunch-decoder`（仅头文件 `inc/crn_decomp.h` + `crunch_asset_api.cpp`，不修改冻结的 `third_party/crunch` 固定提交）在解码路径按需加载。
 - **归档官方上游**：`google/image-compression`（Apache-2.0，`eafcd80`）无补丁直接固定，承担 PVRTC1 2bpp 编码。

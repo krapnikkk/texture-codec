@@ -1,4 +1,4 @@
-import { assertWasmAllocation, getASTCModule } from '../wasm/codec-runtime';
+import { assertWasmAllocation, getASTCDecoderModule, getASTCModule } from '../wasm/codec-runtime';
 import {
   assertAllocationByteLength,
   checkedCeilDiv,
@@ -159,7 +159,7 @@ export async function decodePVRAstcHdrSubresources(
     );
   }
 
-  const module = await getASTCModule();
+  const module = await getASTCDecoderModule();
   let sourcePointer = 0;
   let destinationPointer = 0;
   try {
@@ -176,8 +176,10 @@ export async function decodePVRAstcHdrSubresources(
       outputFloatCount,
       width,
       height,
+      1,
       ASTC_BLOCK_WIDTH,
-      ASTC_BLOCK_HEIGHT
+      ASTC_BLOCK_HEIGHT,
+      1
     );
     if (status !== 0) {
       throw new Error(`Arm astcenc rejected PVR ASTC 4x4 HDR payload (status ${status})`);

@@ -2,12 +2,15 @@ export type WasmModuleFactory<T = unknown> = (overrides?: Record<string, unknown
 
 export type WasmAssetModuleId =
   | 'astc'
+  | 'astc-decoder'
   | 'basis-encoder'
   | 'basis-transcoder'
   | 'bcdec'
   | 'bcn'
   | 'crunch'
+  | 'crunch-decoder'
   | 'etc'
+  | 'etc-decoder'
   | 'ktx2'
   | 'pvr-core'
   | 'pvrtc'
@@ -30,6 +33,14 @@ export const WASM_MODULE_MANIFEST: Readonly<Record<WasmAssetModuleId, WasmModule
     wasmFile: 'astcenc.wasm',
     jsUrl: new URL('../../wasm/astc/astcenc.js', import.meta.url),
     wasmUrl: new URL('../../wasm/astc/astcenc.wasm', import.meta.url),
+  },
+  'astc-decoder': {
+    id: 'astc-decoder',
+    directory: 'astc-decoder',
+    jsFile: 'astc-decoder.js',
+    wasmFile: 'astc-decoder.wasm',
+    jsUrl: new URL('../../wasm/astc-decoder/astc-decoder.js', import.meta.url),
+    wasmUrl: new URL('../../wasm/astc-decoder/astc-decoder.wasm', import.meta.url),
   },
   'basis-encoder': {
     id: 'basis-encoder',
@@ -71,6 +82,14 @@ export const WASM_MODULE_MANIFEST: Readonly<Record<WasmAssetModuleId, WasmModule
     jsUrl: new URL('../../wasm/crunch/crunch.js', import.meta.url),
     wasmUrl: new URL('../../wasm/crunch/crunch.wasm', import.meta.url),
   },
+  'crunch-decoder': {
+    id: 'crunch-decoder',
+    directory: 'crunch-decoder',
+    jsFile: 'crunch-decoder.js',
+    wasmFile: 'crunch-decoder.wasm',
+    jsUrl: new URL('../../wasm/crunch-decoder/crunch-decoder.js', import.meta.url),
+    wasmUrl: new URL('../../wasm/crunch-decoder/crunch-decoder.wasm', import.meta.url),
+  },
   etc: {
     id: 'etc',
     directory: 'etc',
@@ -78,6 +97,14 @@ export const WASM_MODULE_MANIFEST: Readonly<Record<WasmAssetModuleId, WasmModule
     wasmFile: 'etc.wasm',
     jsUrl: new URL('../../wasm/etc/etc.js', import.meta.url),
     wasmUrl: new URL('../../wasm/etc/etc.wasm', import.meta.url),
+  },
+  'etc-decoder': {
+    id: 'etc-decoder',
+    directory: 'etc-decoder',
+    jsFile: 'etc-decoder.js',
+    wasmFile: 'etc-decoder.wasm',
+    jsUrl: new URL('../../wasm/etc-decoder/etc-decoder.js', import.meta.url),
+    wasmUrl: new URL('../../wasm/etc-decoder/etc-decoder.wasm', import.meta.url),
   },
   ktx2: {
     id: 'ktx2',

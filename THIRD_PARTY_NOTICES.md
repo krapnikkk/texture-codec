@@ -4,13 +4,13 @@ The application distributes JavaScript/WebAssembly artifacts built exclusively f
 
 | Component | License / notice | Source license file |
 |---|---|---|
-| ASTC Encoder (`ARM-software/astc-encoder`) | Apache-2.0 | `third_party/astc_encoder/LICENSE.txt` |
+| ASTC Encoder (`ARM-software/astc-encoder`, full `astc` & decode-only `astc-decoder`) | Apache-2.0 | `third_party/astc_encoder/LICENSE.txt` |
 | Basis Universal (`BinomialLLC/basis_universal`) | Apache-2.0; Binomial LLC NOTICE applies | `third_party/basis_universal/LICENSE`, `third_party/basis_universal/NOTICE` |
 | BC6H Encoder (`0xc0de/bc6h_enc`) | MIT (derived from DirectXTex) | `third_party/bc6h_enc/LICENSE` |
-| BCDEC Decoder (`iOrange/bcdec`) | MIT selected from the upstream dual-license option | `third_party/bcdec/LICENSE` |
+| BCDEC Decoder (`iOrange/bcdec`, BC1–BC7 / signed BC4–BC5 / BC6H) | MIT selected from the upstream dual-license option | `third_party/bcdec/LICENSE` |
 | BCN Encoder/Decoder (`richgel999/bc7enc`) | MIT selected from the upstream dual-license option | `third_party/bcnenc/LICENSE` |
-| Crunch (`BinomialLLC/crunch`) | Public-domain dedication with fallback clauses | `third_party/crunch/license.txt` |
-| Detex (`hglm/detex`, ETC/EAC decoder) | ISC | `third_party/detex/LICENSE` |
+| Crunch (`BinomialLLC/crunch`, full `crunch` & decode-only `crunch-decoder`) | Public-domain dedication with fallback clauses | `third_party/crunch/license.txt` |
+| Detex (`hglm/detex`, standalone `etc-decoder` & ETC/EAC decoder in `etc`) | ISC | `third_party/detex/LICENSE` |
 | Etc2Comp (`google/etc2comp`, ETC/EAC encoder) | Apache-2.0 | `third_party/etc2comp/LICENSE` |
 | Google Image Compression (`google/image-compression`, PVRTC1 2bpp encoder) | Apache-2.0 | `third_party/google_image_compression/LICENSE` |
 | KTX-Software / libktx (`KhronosGroup/KTX-Software`) | Apache-2.0 (built with `LIBKTX_FEATURE_ETC_UNPACK=OFF`; Ericsson `etcdec.cxx` is excluded from compiled artifacts) | `third_party/ktx_software/LICENSE.md`, `third_party/ktx_software/LICENSES/`, `third_party/ktx_software/.reuse/dep5` |

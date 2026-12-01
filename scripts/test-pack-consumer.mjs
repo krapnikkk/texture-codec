@@ -51,12 +51,24 @@ try {
 import { CODEC_REGISTRY, sniffTextureContainer } from 'texture-codec/core';
 import { createTextureCodecFacade, textureCodecFacade } from 'texture-codec';
 import { createAstcCodec } from 'texture-codec/codecs/astc';
+import createASTCDecoderModule, { wasmUrl as astcDecoderWasmUrl } from 'texture-codec/wasm/astc-decoder';
+import createBCDECModule, { wasmUrl as bcdecWasmUrl } from 'texture-codec/wasm/bcdec';
+import createCrunchDecoderModule, { wasmUrl as crunchDecoderWasmUrl } from 'texture-codec/wasm/crunch-decoder';
+import createETCDecoderModule, { wasmUrl as etcDecoderWasmUrl } from 'texture-codec/wasm/etc-decoder';
 import { TextureCodecWorkerFacade } from 'texture-codec/worker';
 import { TextureCodecWorkerPool } from 'texture-codec/worker/pool';
 
 assert.equal(Object.keys(CODEC_REGISTRY).length, 8);
 assert.equal(typeof TextureCodecWorkerFacade, 'function');
 assert.equal(typeof TextureCodecWorkerPool, 'function');
+assert.equal(typeof createASTCDecoderModule, 'function');
+assert.equal(typeof createETCDecoderModule, 'function');
+assert.equal(typeof createCrunchDecoderModule, 'function');
+assert.equal(typeof createBCDECModule, 'function');
+assert.ok(astcDecoderWasmUrl instanceof URL);
+assert.ok(etcDecoderWasmUrl instanceof URL);
+assert.ok(crunchDecoderWasmUrl instanceof URL);
+assert.ok(bcdecWasmUrl instanceof URL);
 
 const data = new Uint8Array(16 * 16 * 4);
 for (let i = 0; i < data.length; i += 4) {

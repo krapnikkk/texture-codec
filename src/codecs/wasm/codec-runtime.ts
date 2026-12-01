@@ -5,21 +5,27 @@ import {
 } from '../../core/index';
 import {
   loadASTCModule,
+  loadASTCDecoderModule,
   loadBCDECModule,
   loadBCNModule,
   loadBasisEncoderModule,
   loadBasisTranscoderModule,
   loadCrunchModule,
+  loadCrunchDecoderModule,
   loadETCModule,
+  loadETCDecoderModule,
   loadKTXModule,
   loadPVRCoreModule,
   loadPVRTC1TwoBppModule,
   loadPVRTCModule,
   type ASTCModule,
+  type ASTCDecoderModule,
   type BCDECModule,
   type BCNModuleType,
   type CrunchModule,
+  type CrunchDecoderModule,
   type ETCModule,
+  type ETCDecoderModule,
   type KTXModule,
   type PVRCoreModule,
   type PVRTC1TwoBppModule,
@@ -180,8 +186,16 @@ export function getASTCModule(): Promise<ASTCModule> {
   return loadASTCModule();
 }
 
+export function getASTCDecoderModule(): Promise<ASTCDecoderModule> {
+  return loadASTCDecoderModule();
+}
+
 export function getETCModule(): Promise<ETCModule> {
   return loadETCModule();
+}
+
+export function getETCDecoderModule(): Promise<ETCDecoderModule> {
+  return loadETCDecoderModule();
 }
 
 export function getBCNModule(): Promise<BCNModuleType> {
@@ -206,6 +220,10 @@ export function getPVRCoreModule(): Promise<PVRCoreModule> {
 
 export function getCrunchModule(): Promise<CrunchModule> {
   return loadCrunchModule();
+}
+
+export function getCrunchDecoderModule(): Promise<CrunchDecoderModule> {
+  return loadCrunchDecoderModule();
 }
 
 export function getKTXModule(): Promise<KTXModule> {

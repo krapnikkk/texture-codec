@@ -2,7 +2,7 @@ import { decompressByFormat } from '../codecs/codec-service';
 import { BaseDecoder } from '../../core/index';
 import type { DecodeResult } from '../../core/index';
 import type { TextureAsset, TextureLayer } from '../../core/index';
-import { assertWasmAllocation, getCrunchModule, wrapCodecError } from '../wasm/codec-runtime';
+import { assertWasmAllocation, getCrunchDecoderModule, wrapCodecError } from '../wasm/codec-runtime';
 import {
   assertAllocationByteLength,
   assertTextureDimensions,
@@ -70,7 +70,7 @@ export class CRNDecoder extends BaseDecoder {
       throw new Error('Invalid CRN file format');
     }
 
-    const module = await getCrunchModule();
+    const module = await getCrunchDecoderModule();
     const srcPtr = module._malloc(fileData.length);
     assertWasmAllocation(srcPtr, fileData.length, 'CRN source');
 
@@ -169,7 +169,7 @@ export class CRNDecoder extends BaseDecoder {
       throw new Error('Invalid CRN file format');
     }
 
-    const module = await getCrunchModule();
+    const module = await getCrunchDecoderModule();
     const srcPtr = module._malloc(fileData.length);
     assertWasmAllocation(srcPtr, fileData.length, 'CRN source');
 

@@ -18,5 +18,5 @@ set_target_properties(
 set_property(
     TARGET basis_transcoder.js
     APPEND_STRING
-    PROPERTY LINK_FLAGS " -s EXPORT_ES6=1 -s EXPORT_NAME=createBasisTranscoderModule -s ENVIRONMENT=web,worker -s DYNAMIC_EXECUTION=0"
+    PROPERTY LINK_FLAGS " -s EXPORT_ES6=1 -s EXPORT_NAME=createBasisTranscoderModule -s ENVIRONMENT=web,worker -s DYNAMIC_EXECUTION=0 -s INITIAL_MEMORY=4194304"
 )

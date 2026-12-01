@@ -323,7 +323,7 @@ function toPosix(absolutePath) {
 }
 
 function cleanPublishedArtifacts() {
-  for (const directory of ['astc', 'bcdec', 'bcnenc', 'crunch', 'etc', 'ktx2', 'pvr-core', 'pvrtc', 'pvrtc1-2bpp']) {
+  for (const directory of ['astc', 'astc-decoder', 'bcdec', 'bcnenc', 'crunch', 'crunch-decoder', 'etc', 'etc-decoder', 'ktx2', 'pvr-core', 'pvrtc', 'pvrtc1-2bpp']) {
     removeDirectory(path.join('wasm', directory));
   }
   removeDirectory(path.join('wasm', 'basis', 'encoder'));
@@ -359,6 +359,23 @@ if (shouldBuild('astc')) {
   );
   run('cmake', ['--build', '.', '--config', mode], '.tmp/wasm-build/astc');
   publish('astc_encoder', '.tmp/wasm-build/astc', 'astcenc.js', 'astcenc.wasm', 'astc');
+}
+
+if (shouldBuild('astc-decoder')) {
+  removeDirectory('.tmp/wasm-build/astc-decoder');
+  ensureDirectory('.tmp/wasm-build/astc-decoder');
+  run(
+    'emcmake',
+    [
+      'cmake',
+      '../../../scripts/wasm/native/astc-decoder',
+      `-DASTCENC_SOURCE_DIR=${toPosix(requirePath('third_party/astc_encoder'))}`,
+      `-DCMAKE_BUILD_TYPE=${mode}`,
+    ],
+    '.tmp/wasm-build/astc-decoder'
+  );
+  run('cmake', ['--build', '.', '--config', mode], '.tmp/wasm-build/astc-decoder');
+  publish('astc_decoder', '.tmp/wasm-build/astc-decoder', 'astc-decoder.js', 'astc-decoder.wasm', 'astc-decoder');
 }
 
 if (shouldBuild('etc')) {
@@ -440,6 +457,64 @@ if (shouldBuild('etc')) {
   publish('etc', '.tmp/wasm-build/etc', 'etc.js', 'etc.wasm');
 }
 
+if (shouldBuild('etc-decoder')) {
+  removeDirectory('.tmp/wasm-build/etc-decoder');
+  ensureDirectory('.tmp/wasm-build/etc-decoder');
+  copyTree('third_party/detex', '.tmp/wasm-build/etc-decoder/detex');
+  applyUnifiedPatch(
+    '.tmp/wasm-build/etc-decoder/detex',
+    'scripts/wasm/patches/detex/0001-signed-eac-base-minus128.patch'
+  );
+
+  const detexObjects = ['clamp', 'decompress-etc', 'decompress-eac'].map((name) => {
+    const objectFile = `detex_${name}.o`;
+    run(
+      'emcc',
+      [
+        '-c',
+        `detex/${name}.c`,
+        '-Idetex',
+        '-std=c99',
+        ...optimizationFlags,
+        '-o',
+        objectFile,
+      ],
+      '.tmp/wasm-build/etc-decoder'
+    );
+    return objectFile;
+  });
+
+  run(
+    'em++',
+    [
+      '../../../scripts/wasm/native/etc/etc_api.cpp',
+      ...detexObjects,
+      '-Idetex',
+      '-DTCO_ETC_DECODE_ONLY',
+      '-std=c++17',
+      '-DNDEBUG',
+      '-fno-exceptions',
+      '-fno-rtti',
+      ...optimizationFlags,
+      '-sWASM=1',
+      '-sALLOW_MEMORY_GROWTH=1',
+      '-sINITIAL_MEMORY=2097152',
+      '-sMODULARIZE=1',
+      '-sEXPORT_ES6=1',
+      '-sEXPORT_NAME=createETCDecoderModule',
+      '-sENVIRONMENT=web,worker',
+      '-sMALLOC=emmalloc',
+      '-sDYNAMIC_EXECUTION=0',
+      '-sEXPORTED_FUNCTIONS=["_malloc","_free","_tco_etc_decode_rgba8","_tco_etc_decode_eac_snorm_rgba32f"]',
+      '-sEXPORTED_RUNTIME_METHODS=["HEAPU8","HEAPF32"]',
+      '-o',
+      'etc-decoder.js',
+    ],
+    '.tmp/wasm-build/etc-decoder'
+  );
+  publish('detex', '.tmp/wasm-build/etc-decoder', 'etc-decoder.js', 'etc-decoder.wasm', 'etc-decoder');
+}
+
 if (shouldBuild('bcnenc')) {
   requirePath('third_party/bcnenc');
   requirePath('third_party/bc6h_enc');
@@ -484,12 +559,14 @@ if (shouldBuild('bcdec')) {
       ...optimizationFlags,
       '-sWASM=1',
       '-sALLOW_MEMORY_GROWTH=1',
+      '-sINITIAL_MEMORY=2097152',
       '-sMODULARIZE=1',
       '-sEXPORT_ES6=1',
       '-sEXPORT_NAME=createBCDECModule',
       '-sENVIRONMENT=web,worker',
       '-sMALLOC=emmalloc',
-      '-sEXPORTED_FUNCTIONS=["_malloc","_free","_tco_bcdec_decode_snorm_rgba32f","_tco_bcdec_decode_bc7_rgba8","_tco_bcdec_decode_bc6h_ufloat_rgba32f","_tco_bcdec_decode_bc6h_sfloat_rgba32f"]',
+      '-sDYNAMIC_EXECUTION=0',
+      '-sEXPORTED_FUNCTIONS=["_malloc","_free","_tco_bcdec_decode_snorm_rgba32f","_tco_bcdec_decode_bc7_rgba8","_tco_bcdec_decode_unorm_rgba8","_tco_bcdec_decode_bc6h_ufloat_rgba32f","_tco_bcdec_decode_bc6h_sfloat_rgba32f"]',
       '-sEXPORTED_RUNTIME_METHODS=["HEAPU8","HEAPF32"]',
       '-o',
       'bcdec.js',
@@ -588,12 +665,14 @@ if (shouldBuild('pvr-core')) {
       ...optimizationFlags,
       '-sWASM=1',
       '-sALLOW_MEMORY_GROWTH=1',
+      '-sINITIAL_MEMORY=2097152',
       '-sMODULARIZE=1',
       '-sEXPORT_ES6=1',
       '-sEXPORT_NAME=createPVRCoreModule',
       '-sENVIRONMENT=web,worker',
       '-sFILESYSTEM=0',
       '-sMALLOC=emmalloc',
+      '-sDYNAMIC_EXECUTION=0',
       '-sEXPORTED_FUNCTIONS=["_malloc","_free","_tco_pvr_header_field_count","_tco_pvr_inspect_header","_tco_pvr_rewrite","_tco_pvr_create_raw","_tco_pvr_decompress_pvrtc","_tco_pvr_last_error"]',
       '-sEXPORTED_RUNTIME_METHODS=["UTF8ToString","HEAPU8","HEAPU32"]',
       '-o',
@@ -679,6 +758,45 @@ if (shouldBuild('crunch')) {
     '.tmp/wasm-build/crunch'
   );
   publish('crunch', '.tmp/wasm-build/crunch', 'crunch.js', 'crunch.wasm');
+}
+
+if (shouldBuild('crunch-decoder')) {
+  removeDirectory('.tmp/wasm-build/crunch-decoder');
+  ensureDirectory('.tmp/wasm-build/crunch-decoder');
+  copyTree('third_party/crunch/inc', '.tmp/wasm-build/crunch-decoder/src/inc');
+  copyTree('third_party/crunch/emscripten', '.tmp/wasm-build/crunch-decoder/src/emscripten');
+
+  run(
+    'em++',
+    [
+      'src/emscripten/crunch_lib.cpp',
+      '../../../scripts/wasm/native/crunch_asset_api.cpp',
+      '-Isrc/inc',
+      '-DTCO_CRUNCH_DECODE_ONLY',
+      '-DPLATFORM_NACL',
+      '-DCRNLIB_ANSI_CPLUSPLUS=1',
+      '-fno-strict-aliasing',
+      '-fno-exceptions',
+      '-fno-rtti',
+      '-std=gnu++03',
+      ...optimizationFlags,
+      '-sWASM=1',
+      '-sALLOW_MEMORY_GROWTH=1',
+      '-sINITIAL_MEMORY=2097152',
+      '-sMODULARIZE=1',
+      '-sEXPORT_ES6=1',
+      '-sEXPORT_NAME=createCrunchDecoderModule',
+      '-sMALLOC=emmalloc',
+      '-sDYNAMIC_EXECUTION=0',
+      '-sEXPORTED_FUNCTIONS=["_malloc","_free","_crn_get_width","_crn_get_height","_crn_get_levels","_crn_get_dxt_format","_crn_get_bytes_per_block","_crn_get_uncompressed_size","_crn_decompress","_tco_crn_get_faces","_tco_crn_decompress_level_faces"]',
+      '-sEXPORTED_RUNTIME_METHODS=["HEAPU8"]',
+      '-sENVIRONMENT=web,worker',
+      '-o',
+      'crunch-decoder.js',
+    ],
+    '.tmp/wasm-build/crunch-decoder'
+  );
+  publish('crunch_decoder', '.tmp/wasm-build/crunch-decoder', 'crunch-decoder.js', 'crunch-decoder.wasm', 'crunch-decoder');
 }
 
 for (const basisTarget of ['encoder', 'transcoder']) {

@@ -2,7 +2,7 @@
   "bomFormat": "CycloneDX",
   "specVersion": "1.5",
   "serialNumber": "urn:uuid:2c13a144-804a-4c56-a7ca-c334f093ad69",
-  "version": 10,
+  "version": 11,
   "metadata": {
     "component": {
       "type": "application",

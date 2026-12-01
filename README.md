@@ -21,7 +21,7 @@ pnpm add texture-codec
 | `texture-codec/codecs/cdn` | External CDN / self-hosted WASM facade (zero `.wasm` bundled into app build) | **No** |
 | `texture-codec/worker` | Zero-config Web Module Worker pool (`TextureCodecWorkerFacade`) for Vite | Lazy per-codec |
 | `texture-codec/worker/pool` & `/worker/worker-cdn` | Custom-worker pool (`TextureCodecWorkerPool`, `attachTextureCodecWorker`) for Next.js / CDN with zero duplicate `.wasm` emission | **No** |
-| `texture-codec/wasm` & `/wasm/{astc,etc,bcn,bcdec,ktx2,...}` | Typed pure-ES6 Emscripten factories, `wasmUrl`, `provenance.json`, `sbom.cdx.json` | Direct WASM assets |
+| `texture-codec/wasm` & `/wasm/{astc-decoder,etc-decoder,crunch-decoder,bcdec,astc,etc,bcn,ktx2,...}` | Typed pure-ES6 Emscripten factories (including lightweight decode-only modules with ≤ 4 MB initial linear memory), `wasmUrl`, `provenance.json`, `sbom.cdx.json` | Direct WASM assets |
 
 ---
 
@@ -147,7 +147,7 @@ pnpm install
 pnpm run build             # Build JS/DTS (tsup) + WASM wrappers (tsc)
 pnpm run typecheck         # Type-check all source & WASM modules
 pnpm run lint:pkg          # Run publint (--strict) + attw (--profile esm-only) on packed tarball
-pnpm run wasm:provenance   # Verify SHA-256 hashes & pure-ES6 wrappers of all 22 WASM artifacts
+pnpm run wasm:provenance   # Verify SHA-256 hashes, strict-CSP glue & decode memory limits of all 28 WASM artifacts
 pnpm run wasm:dependencies # Verify frozen codec & upstream pin policy
 pnpm run test:node         # Verify Node >= 20 pure ESM across all 8 containers, HDR & signed EAC
 pnpm run test:pack         # Verify offline isolated tarball consumer

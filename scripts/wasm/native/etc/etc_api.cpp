@@ -3,11 +3,13 @@
 #include <cstdint>
 #include <cstring>
 #include <limits>
+#if !defined(TCO_ETC_DECODE_ONLY)
 #include <vector>
 
 #include "Etc.h"
 #include "EtcErrorMetric.h"
 #include "EtcImage.h"
+#endif
 #include "detex.h"
 
 namespace {
@@ -63,6 +65,29 @@ bool compute_block_grid(
   return true;
 }
 
+bool get_etc_bytes_per_block(int format_id, std::size_t* out_bytes_per_block) {
+  switch (format_id) {
+    case kEtc1Rgb:
+    case kEtc2Rgb:
+    case kEtc2Srgb:
+    case kEtc2RgbA1:
+    case kEtc2Srgba1:
+    case kEtc2R11:
+    case kEtc2R11Signed:
+      *out_bytes_per_block = 8;
+      return true;
+    case kEtc2Rgba:
+    case kEtc2Srgba8:
+    case kEtc2Rg11:
+    case kEtc2Rg11Signed:
+      *out_bytes_per_block = 16;
+      return true;
+    default:
+      return false;
+  }
+}
+
+#if !defined(TCO_ETC_DECODE_ONLY)
 bool map_etc_format(
     int format_id,
     Etc::Image::Format* out_format,
@@ -143,11 +168,13 @@ float clamp_effort(float effort) {
   }
   return effort;
 }
+#endif  // !defined(TCO_ETC_DECODE_ONLY)
 
 }  // namespace
 
 extern "C" {
 
+#if !defined(TCO_ETC_DECODE_ONLY)
 int tco_etc_encode_rgba8(
     const std::uint8_t* src_rgba,
     std::size_t src_byte_len,
@@ -305,6 +332,7 @@ int tco_etc_encode_rgba32f(
   }
   return ok ? 1 : 0;
 }
+#endif  // !defined(TCO_ETC_DECODE_ONLY)
 
 int tco_etc_decode_rgba8(
     const std::uint8_t* src_blocks,
@@ -319,9 +347,8 @@ int tco_etc_decode_rgba8(
     return 0;
   }
 
-  Etc::Image::Format unused_format = Etc::Image::Format::UNKNOWN;
   std::size_t bytes_per_block = 0;
-  if (!map_etc_format(format_id, &unused_format, &bytes_per_block)) {
+  if (!get_etc_bytes_per_block(format_id, &bytes_per_block)) {
     return 0;
   }
 

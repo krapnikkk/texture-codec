@@ -172,6 +172,10 @@
       "types": "./dist/wasm/astc.d.ts",
       "import": "./dist/wasm/astc.js"
     },
+    "./wasm/astc-decoder": {
+      "types": "./dist/wasm/astc-decoder.d.ts",
+      "import": "./dist/wasm/astc-decoder.js"
+    },
     "./wasm/basis-encoder": {
       "types": "./dist/wasm/basis-encoder.d.ts",
       "import": "./dist/wasm/basis-encoder.js"
@@ -192,9 +196,17 @@
       "types": "./dist/wasm/crunch.d.ts",
       "import": "./dist/wasm/crunch.js"
     },
+    "./wasm/crunch-decoder": {
+      "types": "./dist/wasm/crunch-decoder.d.ts",
+      "import": "./dist/wasm/crunch-decoder.js"
+    },
     "./wasm/etc": {
       "types": "./dist/wasm/etc.d.ts",
       "import": "./dist/wasm/etc.js"
+    },
+    "./wasm/etc-decoder": {
+      "types": "./dist/wasm/etc-decoder.d.ts",
+      "import": "./dist/wasm/etc-decoder.js"
     },
     "./wasm/ktx2": {
       "types": "./dist/wasm/ktx2.d.ts",
