@@ -632,7 +632,7 @@ async function main() {
       mixedBlocks.set(hdrFp16VoidExtent, ldr4x4.data.byteLength);
       assert.equal(probeBlocks(astcDec, mixedBlocks, 4, 4, 1), 1);
 
-      // Official ARM astcenc Test/Data fixtures (when present in repo checkout)
+      // Official ARM astcenc Test/Data fixtures (verified when third_party submodule is checked out)
       const armFixtures = [
         ['third_party/astc_encoder/Test/Data/HDR-A-1x1.astc', 1],
         ['third_party/astc_encoder/Test/Data/LDR-A-1x1.astc', 0],
@@ -641,7 +641,13 @@ async function main() {
         ['third_party/astc_encoder/Test/Data/Tiles/ldr.astc', 0],
       ];
       for (const [fixturePath, expected] of armFixtures) {
-        const raw = await fs.readFile(new URL(`../../${fixturePath}`, import.meta.url));
+        let raw;
+        try {
+          raw = await fs.readFile(new URL(`../../${fixturePath}`, import.meta.url));
+        } catch (error) {
+          if (error && typeof error === 'object' && error.code === 'ENOENT') continue;
+          throw error;
+        }
         assert.equal(
           probeBlocks(astcDec, raw.subarray(16), raw[4], raw[5], raw[6]),
           expected,
