@@ -1,6 +1,6 @@
 {
   "name": "texture-codec",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "100% OSI-licensed pure-ESM GPU texture codec, container protocol parser, Texture Doctor, and cancelable Module Worker SDK (ASTC, Basis, CRN, DDS, KTX, KTX2, PKM, PVR) for Node >= 20, Vite, and Browsers",
   "keywords": [
     "texture",
